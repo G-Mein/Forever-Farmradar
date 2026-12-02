@@ -12,7 +12,8 @@ Ordner `ForeverFarmradar` nach `<WoW>\_forever_\Interface\AddOns\ForeverFarmrada
 - Groesse & Live-Resize: Radar-Durchmesser 160..900 px ueber Settings, `/ffr size` oder direkt per Drag-Griff unten rechts im Entsperrt-Modus.
 - Hintergrund, Transparenz & Dots: Gesamt-Deckkraft des Radars (`hudAlpha` 15..100%), Minimap-Terrain stufenlos 0..100% ausblendbar (gelbe Live-Dots bleiben sichtbar), Kontrast-Scheibe (0..85%), Dot-Scale (1.0..2.4x), Entfernungsringe (1..3), rotierender Kompass (N/O/S/W) und Fadenkreuz.
 - Overlay-Filter: Quest-Items und aktive Quest-Ziele (Questie + Blizzard-Fallback), Kuerschnerei-Layer (automatisch nur aktiv bei erlerntem Beruf: Leichen-Timer nach Loot/Tod mit Auto-Clear nach Kuerschnern + gelernte Spots), aktive Minimap-Dienste (Reparatur, Briefkasten, Bank, Auktionshaus, Flugmeister, Gastwirt, Lehrer, Haendler) und optionale QuestieDB Herb-/Ore-Spawns inkl. Auto-Lernen und Cooldown-Abdunklung.
-- Bedienung: Stationaerer Minimap-Button (Linksklick HUD, Rechtsklick Settings, Mittelklick Verschieben/Resize, Drag zum Positionieren), Addon Compartment, Keybinds (Bindings.xml), Steuerleiste und native deutsche Blizzard Settings unter `Forever Farmradar`.
+- Bedienung: Stationaerer Minimap-Button (Linksklick HUD, Rechtsklick Settings, Mittelklick Verschieben/Resize, Drag zum Positionieren), Addon Compartment, Keybinds (Bindings.xml), Steuerleiste und native Blizzard Settings unter `Forever Farmradar`.
+- Sprachen (5 Locales): Englisch (`enUS`/`enGB`, Standard), Deutsch (`deDE`), Spanisch (`esES`/`esMX`), Franzoesisch (`frFR`) und Russisch (`ruRU`) inkl. lokalisierter Kompass-Himmelsrichtungen, Settings, Tooltips, Chat-Ausgaben und TOC-Notes.
 
 ## Slash-Befehle (/ffr, /foreverfarmradar, /fr3d, /farmradar, /farmradar3d)
 - `/ffr` -> HUD ein-/ausschalten

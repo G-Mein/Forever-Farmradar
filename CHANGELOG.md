@@ -9,6 +9,7 @@
 - Interaktiver Live-Resize-Griff unten rechts am Entsperrt-Rahmen (1:1 Kreis, Live-Pixel-Anzeige, Combat-Guard, Settings-Sync).
 - Gesamt-Radar-Transparenz / Deckkraft (`hudAlpha` 15..100%) fuer Minimap, Kontrast-Scheibe und Overlay-Elemente in Settings (`HUD & Darstellung`) und per `/ffr alpha <15-100>`.
 - Neue Slash-Aliase `/ffr` und `/foreverfarmradar`.
+- Vollstaendige 5-Sprachen-Lokalisierung (`Locale.lua` + TOC `Notes-*`) fuer Englisch (`enUS`/`enGB`), Deutsch (`deDE`), Spanisch (`esES`/`esMX`), Franzoesisch (`frFR`) und Russisch (`ruRU`).
 
 ## [1.0.0] - 2026-11-24
 ### Added

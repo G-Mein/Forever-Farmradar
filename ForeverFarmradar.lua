@@ -1,4 +1,5 @@
 local ADDON_NAME, ns = ...
+local L = ns.L
 
 local Core = ns.Core
 local Sources = ns.Sources
@@ -27,17 +28,17 @@ function ForeverFarmradar_OpenOptions()
 end
 
 local function PrintHelp()
-	Core.Print("Befehle: /ffr (oder /foreverfarmradar, /fr3d, /farmradar)")
-	Core.Print("  /ffr                -> Radar-HUD ein-/ausschalten")
-	Core.Print("  /ffr config         -> Einstellungen öffnen")
-	Core.Print("  /ffr bg [0..100]    -> Minimap-Hintergrund umschalten oder % Ausblendung setzen")
-	Core.Print("  /ffr alpha <15-100> -> Gesamt-Deckkraft / Transparenz des Radars setzen")
-	Core.Print("  /ffr scale <1-2.4>  -> Dot-Größe setzen (z.B. /ffr scale 1.6)")
-	Core.Print("  /ffr size <160-900> -> Radar-Durchmesser in Pixeln setzen")
-	Core.Print("  /ffr move           -> Position & Größe entsperren/sperren")
-	Core.Print("  /ffr center         -> Radar wieder mittig um Charakter zentrieren")
-	Core.Print("  /ffr status         -> Status und erkannte Berufe/Tracking anzeigen")
-	Core.Print("  /ffr reset          -> Einstellungen zurücksetzen")
+	Core.Print(L["HELP_HEADER"])
+	Core.Print(L["HELP_TOGGLE"])
+	Core.Print(L["HELP_CONFIG"])
+	Core.Print(L["HELP_BG"])
+	Core.Print(L["HELP_ALPHA"])
+	Core.Print(L["HELP_SCALE"])
+	Core.Print(L["HELP_SIZE"])
+	Core.Print(L["HELP_MOVE"])
+	Core.Print(L["HELP_CENTER"])
+	Core.Print(L["HELP_STATUS"])
+	Core.Print(L["HELP_RESET"])
 end
 
 local function HandleSlashCommand(input)
@@ -59,7 +60,7 @@ local function HandleSlashCommand(input)
 				Core.GetOptions().bgFade = Core.Clamp(math.floor(num + 0.5), ns.OPTION_BOUNDS.bgFade[1], ns.OPTION_BOUNDS.bgFade[2])
 				Hud.ApplyLayout()
 				Options.NotifyAll()
-				Core.Print("Minimap-Hintergrund-Ausblendung auf " .. tostring(Core.GetOptions().bgFade) .. "% gesetzt.")
+				Core.Print(string.format(L["SLASH_BG_SET"], Core.GetOptions().bgFade))
 				return
 			end
 		end
@@ -70,9 +71,9 @@ local function HandleSlashCommand(input)
 			Core.GetOptions().hudAlpha = Core.Clamp(math.floor(num + 0.5), ns.OPTION_BOUNDS.hudAlpha[1], ns.OPTION_BOUNDS.hudAlpha[2])
 			Hud.ApplyLayout()
 			Options.NotifyAll()
-			Core.Print("Radar-Deckkraft auf " .. tostring(Core.GetOptions().hudAlpha) .. "% gesetzt.")
+			Core.Print(string.format(L["SLASH_ALPHA_SET"], Core.GetOptions().hudAlpha))
 		else
-			Core.Print("Verwendung: /ffr alpha 15 bis 100", true)
+			Core.Print(L["SLASH_ALPHA_USAGE"], true)
 		end
 	elseif cmd == "scale" then
 		local num = Core.SafeNumber(rest)
@@ -80,9 +81,9 @@ local function HandleSlashCommand(input)
 			Core.GetOptions().dotScale = Core.Clamp(num, ns.OPTION_BOUNDS.dotScale[1], ns.OPTION_BOUNDS.dotScale[2])
 			Hud.ApplyLayout()
 			Options.NotifyAll()
-			Core.Print(string.format("Dot-Scale auf %.2fx gesetzt.", Core.GetOptions().dotScale))
+			Core.Print(string.format(L["SLASH_SCALE_SET"], Core.GetOptions().dotScale))
 		else
-			Core.Print("Verwendung: /ffr scale 1.0 bis 2.4", true)
+			Core.Print(L["SLASH_SCALE_USAGE"], true)
 		end
 	elseif cmd == "size" then
 		local num = Core.SafeNumber(rest)
@@ -90,9 +91,9 @@ local function HandleSlashCommand(input)
 			Core.GetOptions().hudSize = Core.Clamp(math.floor(num + 0.5), ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
 			Hud.ApplyLayout()
 			Options.NotifyAll()
-			Core.Print("Radar-Größe auf " .. tostring(Core.GetOptions().hudSize) .. " px gesetzt.")
+			Core.Print(string.format(L["SLASH_SIZE_SET"], Core.GetOptions().hudSize))
 		else
-			Core.Print("Verwendung: /ffr size 160 bis 900", true)
+			Core.Print(L["SLASH_SIZE_USAGE"], true)
 		end
 	elseif cmd == "move" or cmd == "drag" or cmd == "lock" then
 		Hud.ToggleDragMode()

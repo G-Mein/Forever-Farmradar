@@ -1,6 +1,11 @@
 ## Interface: 16001
 ## Title: |cff33ff99Forever|r Farmradar
-## Notes: Live-Minimap-HUD im FarmHud-Stil mit transparentem Hintergrund, freiem Verschieben, Live-Resize, Gesamt-Transparenz, skalierten Dots sowie Quest-, Kürschner- und Tracking-Overlays für WoW Forever.
+## Notes: FarmHud-style live minimap radar HUD with transparent background, unrestricted dragging, live resize, master opacity, scaled dots, and quest, skinning, and tracking overlays for WoW Forever.
+## Notes-deDE: Live-Minimap-HUD im FarmHud-Stil mit transparentem Hintergrund, freiem Verschieben, Live-Resize, Gesamt-Transparenz, skalierten Dots sowie Quest-, Kürschner- und Tracking-Overlays für WoW Forever.
+## Notes-esES: HUD de minimapa en vivo estilo FarmHud con fondo transparente, movimiento libre, cambio de tamaño en vivo, opacidad global, puntos escalados y superposiciones de misiones, desuello y rastreo para WoW Forever.
+## Notes-esMX: HUD de minimapa en vivo estilo FarmHud con fondo transparente, movimiento libre, cambio de tamaño en vivo, opacidad global, puntos escalados y superposiciones de misiones, desuello y rastreo para WoW Forever.
+## Notes-frFR: HUD radar de minicarte style FarmHud avec fond transparent, déplacement libre, redimensionnement en direct, opacité globale, points agrandis et filtres de quêtes, dépeçage et pistage pour WoW Forever.
+## Notes-ruRU: Живой радар-HUD миникарты в стиле FarmHud с прозрачным фоном, свободным перемещением, изменением размера, общей прозрачностью, увеличенными точками и оверлеями заданий, снятия шкур и отслеживания для WoW Forever.
 ## Author: Forever Farmradar
 ## Version: 1.1.0
 ## X-Website: https://github.com/G-Mein/Forever-Farmradar
@@ -11,6 +16,7 @@
 ## AddonCompartmentFuncOnLeave: ForeverFarmradar_OnAddonCompartmentLeave
 ## SavedVariables: ForeverFarmradarDB
 
+Locale.lua
 Data.lua
 Core.lua
 Sources.lua

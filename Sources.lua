@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Core = ns.Core
 
@@ -412,9 +413,9 @@ end
 
 function Sources.GetSkinningStatusText()
 	if Sources.HasSkinning() then
-		return "|cff33ff99gelernt (aktiv)|r"
+		return L["SKINNING_LEARNED"]
 	end
-	return "|cff999999nicht gelernt (ausgeblendet)|r"
+	return L["SKINNING_NOT_LEARNED"]
 end
 
 -- ---------------------------------------------------------------------------
@@ -515,7 +516,7 @@ local function RebuildQuestCache(uiMapID, playerInstance)
 											category = category,
 											icon = tex,
 											color = ns.PIN_COLORS[category],
-											name = Core.SafeNonEmptyString(frame.data.Name) or "Questziel",
+											name = Core.SafeNonEmptyString(frame.data.Name) or L["PIN_QUEST_OBJ"],
 										}
 									end
 								end
@@ -537,7 +538,7 @@ local function RebuildQuestCache(uiMapID, playerInstance)
 						local mx = Core.SafeNumber(info.x)
 						local my = Core.SafeNumber(info.y)
 						if mx and my then
-							AddFallbackQuestPin(seenCoords, uiMapID, mx, my, playerInstance, "quest_obj", "Quest")
+							AddFallbackQuestPin(seenCoords, uiMapID, mx, my, playerInstance, "quest_obj", L["PIN_QUEST_OBJ"])
 						end
 					end
 				end
@@ -557,7 +558,7 @@ local function RebuildQuestCache(uiMapID, playerInstance)
 						my,
 						playerInstance,
 						"quest_obj",
-						Core.SafeNonEmptyString(desc) or "Quest-Wegpunkt"
+						Core.SafeNonEmptyString(desc) or L["PIN_QUEST_WAYPOINT"]
 					)
 				end
 			end
@@ -665,7 +666,7 @@ local function IsUnitPotentiallySkinnable(unit)
 	if not skinnable then
 		return false, nil, nil
 	end
-	local uName = UnitName and Core.SafeNonEmptyString(UnitName(unit)) or "Kürschnerbar"
+	local uName = UnitName and Core.SafeNonEmptyString(UnitName(unit)) or L["PIN_SKINNABLE"]
 	local guid = UnitGUID and Core.SafeNonEmptyString(UnitGUID(unit)) or nil
 	return true, uName, guid
 end
@@ -692,13 +693,13 @@ function Sources.ObserveUnit(unit)
 		local now = GetTime()
 		PruneOldGuidMaps(now)
 		lastSkinnableMob = {
-			name = name or "Kürschnerbar",
+			name = name or L["PIN_SKINNABLE"],
 			guid = guid,
 			seenAt = now,
 		}
 		if guid then
 			recentSkinnableGuids[guid] = {
-				name = name or "Kürschnerbar",
+				name = name or L["PIN_SKINNABLE"],
 				seenAt = now,
 			}
 		end
@@ -824,7 +825,7 @@ function Sources.OnLootEvent(event)
 		category = "skin_corpse",
 		icon = ns.ICON_SKINNING,
 		color = ns.PIN_COLORS.skin_corpse,
-		name = chosenName or "Kürschner-Leiche",
+		name = chosenName or L["PIN_SKIN_CORPSE"],
 		expiresAt = now + opts.skinningCorpseDuration,
 	}
 end
@@ -903,7 +904,7 @@ local function EnsureGatherZoneCache(uiMapID)
 			local spawns = objDB.Get(oid, "spawns")
 			local zoneSpawns = type(spawns) == "table" and spawns[areaID] or nil
 			if type(zoneSpawns) == "table" then
-				local objName = Core.SafeNonEmptyString(objDB.Get(oid, "name")) or (kind == "herb" and "Kraut" or "Erz")
+				local objName = Core.SafeNonEmptyString(objDB.Get(oid, "name")) or (kind == "herb" and L["PIN_HERB"] or L["PIN_ORE"])
 				for _, coord in ipairs(zoneSpawns) do
 					if type(coord) == "table" and type(coord[1]) == "number" and type(coord[2]) == "number" then
 						local wx = bounds.left - bounds.width * (coord[1] / 100)
@@ -993,7 +994,7 @@ local function MarkNearestGatherCooldown(kind, labelName)
 	if uiMapID and mx and my and Core.db then
 		local learned = Core.db.learnedNodes
 		learned[kind] = learned[kind] or {}
-		local cleanLabel = Core.SafeNonEmptyString(labelName) or (kind == "herb" and "Kraut" or "Erz")
+		local cleanLabel = Core.SafeNonEmptyString(labelName) or (kind == "herb" and L["PIN_HERB"] or L["PIN_ORE"])
 		SaveLearnedSpot(learned[kind], uiMapID, mx, my, cleanLabel, 400)
 	end
 end
@@ -1097,7 +1098,7 @@ function Sources.OnSpellCastSucceeded(unit, _, spellID)
 		end
 		local uiMapID, mx, my = Sources.GetPlayerZonePos()
 		if Core.db and uiMapID and mx and my then
-			SaveLearnedSpot(Core.db.learnedSkinning, uiMapID, mx, my, lastCastTargetName or "Kürschner-Spot", 250)
+			SaveLearnedSpot(Core.db.learnedSkinning, uiMapID, mx, my, lastCastTargetName or L["PIN_SKIN_SPOT"], 250)
 		end
 		return true
 	elseif kind == "herb" or kind == "ore" then
@@ -1119,11 +1120,16 @@ local function MatchTrackingService(infoName)
 			return def
 		end
 	end
+	for _, def in ipairs(ns.SERVICE_TRACKING) do
+		if type(def.label) == "string" and def.label ~= "" and (infoName == def.label or (lower ~= "" and lower == string.lower(def.label))) then
+			return def
+		end
+	end
 	if lower ~= "" then
 		for _, def in ipairs(ns.SERVICE_TRACKING) do
 			if def.keywords then
 				for _, kw in ipairs(def.keywords) do
-					if lower:find(kw, 1, true) then
+					if lower:find(kw, 1, true) or (infoName and infoName:find(kw, 1, true)) then
 						return def
 					end
 				end
@@ -1213,11 +1219,11 @@ end
 
 function Sources.SetTrackingActive(indexOrKey, desiredState)
 	if InCombatLockdown and InCombatLockdown() then
-		Core.Print("Minimap-Tracking kann im Kampf nicht umgeschaltet werden.", true)
+		Core.Print(L["TRACK_COMBAT_ERR"], true)
 		return false
 	end
 	if Core.IsActionRestricted() then
-		Core.Print("Minimap-Tracking ist momentan eingeschränkt.", true)
+		Core.Print(L["TRACK_RESTRICTED_ERR"], true)
 		return false
 	end
 	local entry = type(indexOrKey) == "number" and trackingEntries[indexOrKey] or trackingByKey[indexOrKey]

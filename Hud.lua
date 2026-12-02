@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Core = ns.Core
 
@@ -7,7 +8,7 @@ ns.Hud = Hud
 
 local MASK_SQUARE = "Interface\\BUTTONS\\WHITE8X8"
 local MASK_ROUND_DEFAULT = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
-local DRAG_HINT_DEFAULT = "Forever Farmradar: Ziehen = Verschieben | Ecke unten rechts = Größe"
+local DRAG_HINT_DEFAULT = L["DRAG_HINT"]
 
 local hostFrame = nil
 local backdropDisc = nil
@@ -230,17 +231,40 @@ local function RestoreFromSnapshot()
 	return true
 end
 
+local CONTROL_BUTTON_ORDER = { "close", "drag", "bg", "opt" }
+
+local function LayoutControlBar()
+	if not controlBar then
+		return
+	end
+	local x = 4
+	for _, key in ipairs(CONTROL_BUTTON_ORDER) do
+		local btn = controlButtons[key]
+		if btn then
+			local textW = (btn.fs and btn.fs.GetStringWidth and btn.fs:GetStringWidth()) or 0
+			local minW = btn.minWidth or 44
+			local w = math.max(minW, math.ceil(textW + 14))
+			btn:SetSize(w, 18)
+			btn:ClearAllPoints()
+			btn:SetPoint("LEFT", controlBar, "LEFT", x, 0)
+			x = x + w + 4
+		end
+	end
+	controlBar:SetWidth(math.max(200, x))
+end
+
 local function UpdateControlBarVisuals()
 	local opts = Core.GetOptions()
 	if controlBar then
 		controlBar:SetShown(Core.hudShown and opts.showControlBar)
 	end
 	if controlButtons.drag then
-		controlButtons.drag:SetText(opts.dragUnlocked and "|cffffd200Sperren|r" or "Schieben")
+		controlButtons.drag:SetText(opts.dragUnlocked and L["BAR_LOCK"] or L["BAR_MOVE"])
 	end
 	if controlButtons.bg then
-		controlButtons.bg:SetText(opts.bgFade >= 95 and "BG: Aus" or ("BG: " .. tostring(100 - opts.bgFade) .. "%"))
+		controlButtons.bg:SetText(opts.bgFade >= 95 and L["BAR_BG_OFF"] or string.format(L["BAR_BG_PCT"], 100 - opts.bgFade))
 	end
+	LayoutControlBar()
 end
 
 local function GetDynamicOffsetBounds(hudSize)
@@ -322,7 +346,7 @@ local function EnsureHostFrame()
 	dragBorder = border
 
 	local hint = border:CreateFontString(nil, "OVERLAY")
-	hint:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
+	hint:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
 	hint:SetPoint("TOP", border, "BOTTOM", 0, -6)
 	hint:SetTextColor(1.0, 0.85, 0.20, 1.0)
 	hint:SetText(DRAG_HINT_DEFAULT)
@@ -355,8 +379,8 @@ local function EnsureHostFrame()
 		self:SetBackdropBorderColor(0.35, 1.0, 0.65, 1.0)
 		if GameTooltip then
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText("Größe ändern", 1, 0.85, 0.2)
-			GameTooltip:AddLine("Linke Maustaste gedrückt halten und ziehen (160–900 px).", 1, 1, 1, true)
+			GameTooltip:SetText(L["RESIZE_TITLE"], 1, 0.85, 0.2)
+			GameTooltip:AddLine(L["RESIZE_TIP"], 1, 1, 1, true)
 			GameTooltip:Show()
 		end
 	end)
@@ -417,7 +441,7 @@ local function EnsureHostFrame()
 				Hud.ApplyLayout()
 			end
 			if dragHint then
-				dragHint:SetText(string.format("Forever Farmradar: Größe %d x %d px", curOpts.hudSize, curOpts.hudSize))
+				dragHint:SetText(string.format(L["DRAG_HINT_SIZE"], curOpts.hudSize, curOpts.hudSize))
 			end
 		end)
 	end)
@@ -480,10 +504,10 @@ local function EnsureHostFrame()
 	bar:SetBackdropColor(0.05, 0.08, 0.09, 0.78)
 	bar:SetBackdropBorderColor(0.22, 0.65, 0.45, 0.75)
 
-	local function MakeBarBtn(key, label, width, xOffset, onClick, tooltipText)
+	local function MakeBarBtn(key, label, minWidth, onClick, tooltipText)
 		local btn = CreateFrame("Button", nil, bar, "BackdropTemplate")
-		btn:SetSize(width, 18)
-		btn:SetPoint("LEFT", bar, "LEFT", xOffset, 0)
+		btn.minWidth = minWidth
+		btn:SetSize(minWidth, 18)
 		btn:SetBackdrop({
 			bgFile = "Interface\\Buttons\\WHITE8x8",
 			edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -492,7 +516,7 @@ local function EnsureHostFrame()
 		btn:SetBackdropColor(0.11, 0.16, 0.18, 0.90)
 		btn:SetBackdropBorderColor(0.32, 0.50, 0.42, 0.85)
 		local fs = btn:CreateFontString(nil, "OVERLAY")
-		fs:SetFont("Fonts\\FRIZQT__.TTF", 10, "OUTLINE")
+		fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 10, "OUTLINE")
 		fs:SetPoint("CENTER")
 		fs:SetText(label)
 		btn.fs = fs
@@ -517,25 +541,26 @@ local function EnsureHostFrame()
 		controlButtons[key] = btn
 	end
 
-	MakeBarBtn("close", "|cffff6666Aus|r", 44, 4, function()
+	MakeBarBtn("close", L["BAR_OFF"], 44, function()
 		Hud.SetShown(false)
-	end, "Radar-HUD ausschalten & normale Minimap wiederherstellen")
+	end, L["BAR_OFF_TIP"])
 
-	MakeBarBtn("drag", "Schieben", 72, 52, function()
+	MakeBarBtn("drag", L["BAR_MOVE"], 68, function()
 		Hud.ToggleDragMode()
-	end, "HUD-Position & Größe entsperren oder sperren")
+	end, L["BAR_MOVE_TIP"])
 
-	MakeBarBtn("bg", "BG", 76, 128, function()
+	MakeBarBtn("bg", L["BAR_BG"], 72, function()
 		Hud.ToggleBackground()
-	end, "Minimap-Terrain zwischen transparent und sichtbar umschalten")
+	end, L["BAR_BG_TIP"])
 
-	MakeBarBtn("opt", "Optionen", 72, 208, function()
+	MakeBarBtn("opt", L["BAR_OPT"], 68, function()
 		if ns.Options and ns.Options.Open then
 			ns.Options.Open()
 		end
-	end, "Forever Farmradar-Einstellungen öffnen")
+	end, L["BAR_OPT_TIP"])
 
 	controlBar = bar
+	LayoutControlBar()
 	hostFrame = host
 	if ns.Overlay and ns.Overlay.Init then
 		ns.Overlay.Init(host)
@@ -655,7 +680,7 @@ function Hud.SetShown(show, silent)
 	if IsWidgetProtectedInCombat(Minimap) then
 		pendingHudState = want
 		if not silent then
-			Core.Print("Minimap kann im Kampf nicht umgeschaltet werden – wird nach Kampfende automatisch ausgeführt.", true)
+			Core.Print(L["HUD_COMBAT_QUEUED"], true)
 		end
 		if ns.Options and ns.Options.NotifyHUDState then
 			ns.Options.NotifyHUDState()
@@ -667,7 +692,7 @@ function Hud.SetShown(show, silent)
 		if opts.hideInInstance and IsInInstance and select(1, IsInInstance()) then
 			suspendedByInstance = true
 			if not silent then
-				Core.Print("Radar-HUD pausiert in Instanzen (in Einstellungen änderbar).", true)
+				Core.Print(L["HUD_INSTANCE_PAUSED"], true)
 			end
 			if ns.Options and ns.Options.NotifyHUDState then
 				ns.Options.NotifyHUDState()
@@ -747,7 +772,7 @@ function Hud.ToggleBackground()
 	if ns.Options and ns.Options.NotifyAll then
 		ns.Options.NotifyAll()
 	end
-	Core.Print("Minimap-Hintergrund-Ausblendung: " .. tostring(opts.bgFade) .. "%.")
+	Core.Print(string.format(L["HUD_BG_FADE_MSG"], opts.bgFade))
 end
 
 function Hud.ToggleDragMode()
@@ -761,7 +786,7 @@ function Hud.ToggleDragMode()
 	if ns.Options and ns.Options.NotifyAll then
 		ns.Options.NotifyAll()
 	end
-	Core.Print(opts.dragUnlocked and "HUD entsperrt: Mit linker Maustaste verschieben, Ecke unten rechts für Größe." or "HUD-Position & Größe gesperrt.")
+	Core.Print(opts.dragUnlocked and L["HUD_DRAG_UNLOCKED_MSG"] or L["HUD_DRAG_LOCKED_MSG"])
 end
 
 function Hud.CenterPosition()
@@ -772,7 +797,7 @@ function Hud.CenterPosition()
 	if ns.Options and ns.Options.NotifyPosition then
 		ns.Options.NotifyPosition()
 	end
-	Core.Print("Radar-HUD wieder mittig um den Charakter zentriert.")
+	Core.Print(L["HUD_CENTERED_MSG"])
 end
 
 function Hud.OnRegenEnabled()

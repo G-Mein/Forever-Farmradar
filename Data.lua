@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 ns.MAX_PINS = 80
 
@@ -135,7 +136,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "REPAIR",
 		globalKey = "MINIMAP_TRACKING_REPAIR",
-		label = "Reparatur",
+		label = L["SVC_REPAIR"],
 		npcFlagKey = "REPAIR",
 		townsfolkKey = "Repair",
 		color = { 0.35, 0.80, 1.00 },
@@ -145,7 +146,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "MAILBOX",
 		globalKey = "MINIMAP_TRACKING_MAILBOX",
-		label = "Briefkasten",
+		label = L["SVC_MAILBOX"],
 		isMailbox = true,
 		townsfolkKey = "Mailbox",
 		color = { 0.96, 0.82, 0.24 },
@@ -155,7 +156,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "BANKER",
 		globalKey = "MINIMAP_TRACKING_BANKER",
-		label = "Bankier",
+		label = L["SVC_BANKER"],
 		npcFlagKey = "BANKER",
 		townsfolkKey = "Banker",
 		color = { 1.00, 0.84, 0.20 },
@@ -165,7 +166,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "AUCTIONEER",
 		globalKey = "MINIMAP_TRACKING_AUCTIONEER",
-		label = "Auktionshaus",
+		label = L["SVC_AUCTIONEER"],
 		npcFlagKey = "AUCTIONEER",
 		townsfolkKey = "Auctioneer",
 		color = { 0.95, 0.72, 0.18 },
@@ -175,7 +176,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "FLIGHTMASTER",
 		globalKey = "MINIMAP_TRACKING_FLIGHTMASTER",
-		label = "Flugmeister",
+		label = L["SVC_FLIGHTMASTER"],
 		npcFlagKey = "FLIGHT_MASTER",
 		townsfolkKey = "Flight Master",
 		color = { 0.40, 0.92, 0.96 },
@@ -185,7 +186,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "INNKEEPER",
 		globalKey = "MINIMAP_TRACKING_INNKEEPER",
-		label = "Gastwirt",
+		label = L["SVC_INNKEEPER"],
 		npcFlagKey = "INNKEEPER",
 		townsfolkKey = "Innkeeper",
 		color = { 0.55, 0.92, 0.55 },
@@ -195,7 +196,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "STABLEMASTER",
 		globalKey = "MINIMAP_TRACKING_STABLEMASTER",
-		label = "Stallmeister",
+		label = L["SVC_STABLEMASTER"],
 		npcFlagKey = "STABLEMASTER",
 		townsfolkKey = "Stable Master",
 		color = { 0.85, 0.72, 0.50 },
@@ -205,7 +206,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "BATTLEMASTER",
 		globalKey = "MINIMAP_TRACKING_BATTLEMASTER",
-		label = "Kampfmeister",
+		label = L["SVC_BATTLEMASTER"],
 		npcFlagKey = "BATTLEMASTER",
 		townsfolkKey = "Battlemaster",
 		color = { 0.95, 0.42, 0.42 },
@@ -215,7 +216,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "TRAINER_CLASS",
 		globalKey = "MINIMAP_TRACKING_TRAINER_CLASS",
-		label = "Klassenlehrer",
+		label = L["SVC_TRAINER_CLASS"],
 		npcFlagKey = "TRAINER",
 		townsfolkKey = "Class Trainer",
 		color = { 0.72, 0.65, 1.00 },
@@ -225,7 +226,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "TRAINER_PROFESSION",
 		globalKey = "MINIMAP_TRACKING_TRAINER_PROFESSION",
-		label = "Berufslehrer",
+		label = L["SVC_TRAINER_PROFESSION"],
 		npcFlagKey = "TRAINER",
 		townsfolkKey = "Profession Trainers",
 		color = { 0.65, 0.80, 1.00 },
@@ -235,7 +236,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "VENDOR_REAGENT",
 		globalKey = "MINIMAP_TRACKING_VENDOR_REAGENT",
-		label = "Reagenzienhändler",
+		label = L["SVC_VENDOR_REAGENT"],
 		npcFlagKey = "VENDOR",
 		townsfolkKey = "Reagents",
 		color = { 0.78, 0.65, 0.98 },
@@ -245,7 +246,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "VENDOR_FOOD",
 		globalKey = "MINIMAP_TRACKING_VENDOR_FOOD",
-		label = "Nahrung & Getränke",
+		label = L["SVC_VENDOR_FOOD"],
 		npcFlagKey = "VENDOR",
 		townsfolkKey = "Food",
 		color = { 0.75, 0.90, 0.55 },
@@ -255,7 +256,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "VENDOR_POISON",
 		globalKey = "MINIMAP_TRACKING_VENDOR_POISON",
-		label = "Gifthändler",
+		label = L["SVC_VENDOR_POISON"],
 		npcFlagKey = "VENDOR",
 		townsfolkKey = "Poisons",
 		color = { 0.50, 0.95, 0.35 },
@@ -265,7 +266,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "VENDOR_AMMO",
 		globalKey = "MINIMAP_TRACKING_VENDOR_AMMO",
-		label = "Munitionshändler",
+		label = L["SVC_VENDOR_AMMO"],
 		npcFlagKey = "VENDOR",
 		townsfolkKey = "Ammo",
 		color = { 0.90, 0.75, 0.45 },
@@ -275,7 +276,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "BARBER",
 		globalKey = "MINIMAP_TRACKING_BARBER",
-		label = "Friseur",
+		label = L["SVC_BARBER"],
 		npcFlagKey = "BARBER",
 		townsfolkKey = "Barber",
 		color = { 0.98, 0.72, 0.85 },
@@ -285,7 +286,7 @@ ns.SERVICE_TRACKING = {
 	{
 		key = "TRANSMOGRIFIER",
 		globalKey = "MINIMAP_TRACKING_TRANSMOGRIFIER",
-		label = "Transmogrifizierer",
+		label = L["SVC_TRANSMOGRIFIER"],
 		npcFlagKey = "TRANSMOGRIFIER",
 		townsfolkKey = "Transmogrifier",
 		color = { 0.85, 0.55, 1.00 },
@@ -339,13 +340,14 @@ ns.SKINNING_NAMES = {
 	["esfolamento"] = true,
 	["scuoiatura"] = true,
 	["снятие шкур"] = true,
+	["Снятие шкур"] = true,
 	["무두질"] = true,
 	["剥皮"] = true,
 	["剝皮"] = true,
 }
 
-ns.HERB_SPELL_KEYWORDS = { "herb", "kräut", "kraeut", "cueillette", "herbor", "erbor", "трав", "약초", "草" }
-ns.ORE_SPELL_KEYWORDS = { "mining", "bergbau", "minage", "minería", "minera", "горн", "채광", "采矿", "採礦" }
+ns.HERB_SPELL_KEYWORDS = { "herb", "kräut", "kraeut", "cueillette", "herbor", "erbor", "трав", "Трав", "약초", "草" }
+ns.ORE_SPELL_KEYWORDS = { "mining", "bergbau", "minage", "minería", "minera", "горн", "Горн", "채광", "采矿", "採礦" }
 
 ns.SKINNABLE_CREATURE_TYPES = {
 	["beast"] = true,
@@ -354,6 +356,7 @@ ns.SKINNABLE_CREATURE_TYPES = {
 	["bestia"] = true,
 	["fera"] = true,
 	["животное"] = true,
+	["Животное"] = true,
 	["야수"] = true,
 	["野兽"] = true,
 	["野獸"] = true,
@@ -363,6 +366,7 @@ ns.SKINNABLE_CREATURE_TYPES = {
 	["dragón"] = true,
 	["draconiano"] = true,
 	["дракон"] = true,
+	["Дракон"] = true,
 	["용족"] = true,
 	["龙类"] = true,
 	["龍類"] = true,

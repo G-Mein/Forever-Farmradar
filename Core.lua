@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Core = {}
 ns.Core = Core
@@ -8,10 +9,10 @@ local CHAT_PREFIX = "|cff33ff99Forever|r Farmradar: "
 Core.hudShown = false
 
 BINDING_HEADER_FOREVERFARMRADAR = "Forever Farmradar"
-BINDING_NAME_FOREVERFARMRADAR_TOGGLE_HUD = "Radar-HUD ein-/ausschalten"
-BINDING_NAME_FOREVERFARMRADAR_TOGGLE_BG = "Minimap-Hintergrund umschalten"
-BINDING_NAME_FOREVERFARMRADAR_TOGGLE_DRAG = "HUD-Position & Größe entsperren/sperren"
-BINDING_NAME_FOREVERFARMRADAR_OPEN_OPTIONS = "Forever Farmradar-Einstellungen öffnen"
+BINDING_NAME_FOREVERFARMRADAR_TOGGLE_HUD = L["BIND_TOGGLE_HUD"]
+BINDING_NAME_FOREVERFARMRADAR_TOGGLE_BG = L["BIND_TOGGLE_BG"]
+BINDING_NAME_FOREVERFARMRADAR_TOGGLE_DRAG = L["BIND_TOGGLE_DRAG"]
+BINDING_NAME_FOREVERFARMRADAR_OPEN_OPTIONS = L["BIND_OPEN_OPTIONS"]
 
 function Core.IsFiniteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -228,17 +229,17 @@ function Core.ResetOptions()
 	if ns.Options and ns.Options.NotifyAll then
 		ns.Options.NotifyAll()
 	end
-	Core.Print("Alle Forever Farmradar-Einstellungen wurden auf Standardwerte zurückgesetzt (gelernte Spots blieben erhalten).")
+	Core.Print(L["RESET_DONE"])
 end
 
 function Core.PrintStatus()
 	local opts = Core.GetOptions()
-	local skinText = (ns.Sources and ns.Sources.GetSkinningStatusText and ns.Sources.GetSkinningStatusText()) or "unbekannt"
+	local skinText = (ns.Sources and ns.Sources.GetSkinningStatusText and ns.Sources.GetSkinningStatusText()) or L["STATUS_UNKNOWN"]
 	local trackingCount = (ns.Sources and ns.Sources.GetActiveTrackingCount and ns.Sources.GetActiveTrackingCount()) or 0
 	Core.Print(
 		string.format(
-			"HUD=%s | Größe=%d px | Deckkraft=%d%% | DotScale=%.2fx | BG-Ausblendung=%d%% | Kürschnerei=%s | Aktive Tracking-Filter=%d",
-			Core.hudShown and "|cff33ff99AN|r" or "|cffff6666AUS|r",
+			L["STATUS_LINE"],
+			Core.hudShown and L["STATUS_ON"] or L["STATUS_OFF"],
 			opts.hudSize,
 			opts.hudAlpha,
 			opts.dotScale,

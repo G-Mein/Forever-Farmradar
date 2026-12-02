@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Core = ns.Core
 local Sources = ns.Sources
@@ -23,10 +24,10 @@ local projectElapsed = 0
 local cachedViewRadius = 150
 
 local CARDINALS = {
-	{ text = "N", dx = 0, dy = -1, color = { 1.00, 0.84, 0.18, 0.96 } },
-	{ text = "O", dx = 1, dy = 0, color = { 0.86, 0.94, 0.88, 0.88 } },
-	{ text = "S", dx = 0, dy = 1, color = { 0.86, 0.94, 0.88, 0.88 } },
-	{ text = "W", dx = -1, dy = 0, color = { 0.86, 0.94, 0.88, 0.88 } },
+	{ text = L["COMPASS_N"], dx = 0, dy = -1, color = { 1.00, 0.84, 0.18, 0.96 } },
+	{ text = L["COMPASS_E"], dx = 1, dy = 0, color = { 0.86, 0.94, 0.88, 0.88 } },
+	{ text = L["COMPASS_S"], dx = 0, dy = 1, color = { 0.86, 0.94, 0.88, 0.88 } },
+	{ text = L["COMPASS_W"], dx = -1, dy = 0, color = { 0.86, 0.94, 0.88, 0.88 } },
 }
 
 local function AcquirePinFrame(idx)
@@ -219,7 +220,7 @@ function Overlay.Init(host)
 	for i = 1, #CARDINALS do
 		local c = CARDINALS[i]
 		local fs = frame:CreateFontString(nil, "OVERLAY")
-		fs:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
+		fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
 		fs:SetTextColor(c.color[1], c.color[2], c.color[3], c.color[4])
 		fs:SetText(c.text)
 		compassLabels[i] = fs

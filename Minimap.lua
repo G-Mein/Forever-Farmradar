@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Core = ns.Core
 
@@ -162,15 +163,15 @@ local function ShowTooltip(owner, canDrag)
 	local skinText = (ns.Sources and ns.Sources.GetSkinningStatusText and ns.Sources.GetSkinningStatusText()) or ""
 	GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
 	GameTooltip:SetText("|cff33ff99Forever|r Farmradar", 1, 1, 1)
-	GameTooltip:AddLine(string.format("|cffffffffRadar-HUD:|r %s", Core.hudShown and "|cff33ff99AKTIV|r" or "|cffff6666AUS|r"))
+	GameTooltip:AddLine(string.format(L["TIP_HUD"], Core.hudShown and L["TIP_ACTIVE"] or L["TIP_OFF"]))
 	if skinText ~= "" then
-		GameTooltip:AddLine("|cffffffffKürschnerei:|r " .. skinText)
+		GameTooltip:AddLine(string.format(L["TIP_SKINNING"], skinText))
 	end
-	GameTooltip:AddLine("|cffaaaaaaLinksklick: Radar-HUD ein-/ausschalten|r")
-	GameTooltip:AddLine("|cffaaaaaaRechtsklick: Einstellungen öffnen|r")
-	GameTooltip:AddLine("|cffaaaaaaMittelklick: Verschieben & Größe entsperren|r")
+	GameTooltip:AddLine(L["TIP_LCLICK"])
+	GameTooltip:AddLine(L["TIP_RCLICK"])
+	GameTooltip:AddLine(L["TIP_MCLICK"])
 	if canDrag then
-		GameTooltip:AddLine("|cffaaaaaaLinksklick ziehen: Button verschieben|r")
+		GameTooltip:AddLine(L["TIP_DRAG_BTN"])
 	end
 	GameTooltip:Show()
 end
