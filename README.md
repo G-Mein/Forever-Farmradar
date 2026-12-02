@@ -1,20 +1,27 @@
-# FarmRadar3D (WoW Forever 1.60.1 / Interface 16001)
+# Forever Farmradar (WoW Forever 1.60.1 / Interface 16001)
 
-Live-Minimap-HUD im FarmHud-Stil fuer WoW Forever mit stufenloser Terrain-Ausblendung, Dot-Vergroesserung, freier Positionierung und eigenem Radar-Overlay.
+Live-Minimap-HUD im FarmHud-Stil fuer WoW Forever mit stufenloser Terrain-Ausblendung, Gesamt-Transparenz, Dot-Vergroesserung, aufloesungsunabhaengigem Verschieben, Live-Resize und eigenem Radar-Overlay.
+
+Repository: https://github.com/G-Mein/Forever-Farmradar
+
+## Installation
+Ordner `ForeverFarmradar` nach `<WoW>\_forever_\Interface\AddOns\ForeverFarmradar` kopieren.
 
 ## Hauptfunktionen
-- Live-Minimap-HUD: Verschiebt Blizzard-Minimap nahtlos als Radar um den Charakter oder frei neben ihn und stellt beim Ausschalten die originale Minimap exakt wieder her.
-- Hintergrund & Dots: Minimap-Terrain stufenlos 0..100% ausblendbar (gelbe Live-Dots bleiben voll sichtbar), Kontrast-Scheibe (0..85%), Dot-Scale (1.0..2.4x), Entfernungsringe (1..3), rotierender Kompass (N/O/S/W) und Fadenkreuz.
+- Live-Minimap-HUD: Verschiebt Blizzard-Minimap nahtlos als Radar um den Charakter oder frei bis an alle Bildschirmraender (inkl. Ultrawide/4K) und stellt beim Ausschalten die originale Minimap exakt wieder her.
+- Groesse & Live-Resize: Radar-Durchmesser 160..900 px ueber Settings, `/ffr size` oder direkt per Drag-Griff unten rechts im Entsperrt-Modus.
+- Hintergrund, Transparenz & Dots: Gesamt-Deckkraft des Radars (`hudAlpha` 15..100%), Minimap-Terrain stufenlos 0..100% ausblendbar (gelbe Live-Dots bleiben sichtbar), Kontrast-Scheibe (0..85%), Dot-Scale (1.0..2.4x), Entfernungsringe (1..3), rotierender Kompass (N/O/S/W) und Fadenkreuz.
 - Overlay-Filter: Quest-Items und aktive Quest-Ziele (Questie + Blizzard-Fallback), Kuerschnerei-Layer (automatisch nur aktiv bei erlerntem Beruf: Leichen-Timer nach Loot/Tod mit Auto-Clear nach Kuerschnern + gelernte Spots), aktive Minimap-Dienste (Reparatur, Briefkasten, Bank, Auktionshaus, Flugmeister, Gastwirt, Lehrer, Haendler) und optionale QuestieDB Herb-/Ore-Spawns inkl. Auto-Lernen und Cooldown-Abdunklung.
-- Bedienung: Stationaerer Minimap-Button (Linksklick HUD, Rechtsklick Settings, Mittelklick Verschieben, Drag zum Positionieren), Addon Compartment, Keybinds (Bindings.xml), Steuerleiste und native deutsche Blizzard Settings.
+- Bedienung: Stationaerer Minimap-Button (Linksklick HUD, Rechtsklick Settings, Mittelklick Verschieben/Resize, Drag zum Positionieren), Addon Compartment, Keybinds (Bindings.xml), Steuerleiste und native deutsche Blizzard Settings unter `Forever Farmradar`.
 
-## Slash-Befehle (/fr3d, /farmradar, /farmradar3d)
-- `/fr3d` -> HUD ein-/ausschalten
-- `/fr3d config` -> Einstellungen oeffnen
-- `/fr3d bg [0..100]` -> Hintergrund umschalten oder Prozent setzen
-- `/fr3d scale <1.0-2.4>` -> Dot-Scale setzen
-- `/fr3d size <220-760>` -> HUD-Durchmesser in Pixeln setzen
-- `/fr3d move` -> HUD zum Verschieben entsperren/sperren
-- `/fr3d center` -> HUD mittig um Charakter zentrieren
-- `/fr3d status` -> Status, Berufserkennung und Tracking im Chat ausgeben
-- `/fr3d reset` -> Einstellungen auf Standardwerte zuruecksetzen
+## Slash-Befehle (/ffr, /foreverfarmradar, /fr3d, /farmradar, /farmradar3d)
+- `/ffr` -> HUD ein-/ausschalten
+- `/ffr config` -> Einstellungen oeffnen
+- `/ffr bg [0..100]` -> Hintergrund umschalten oder Prozent setzen
+- `/ffr alpha <15-100>` -> Gesamt-Deckkraft / Transparenz des Radars setzen
+- `/ffr scale <1.0-2.4>` -> Dot-Scale setzen
+- `/ffr size <160-900>` -> HUD-Durchmesser in Pixeln setzen
+- `/ffr move` -> HUD zum Verschieben & Live-Resize entsperren/sperren
+- `/ffr center` -> HUD mittig um Charakter zentrieren
+- `/ffr status` -> Status, Deckkraft, Berufserkennung und Tracking im Chat ausgeben
+- `/ffr reset` -> Einstellungen auf Standardwerte zuruecksetzen

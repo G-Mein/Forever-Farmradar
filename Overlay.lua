@@ -67,13 +67,23 @@ local function HideAllPins()
 	end
 end
 
+local function GetEffectiveHudSize(opts)
+	if overlayFrame and overlayFrame.GetWidth then
+		local actualW = overlayFrame:GetWidth()
+		if Core.IsFiniteNumber(actualW) and actualW > 0 then
+			return actualW
+		end
+	end
+	return Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
+end
+
 local function UpdateFrame(collectNow)
 	if not (active and overlayFrame and overlayFrame:IsShown()) then
 		return
 	end
 
 	local opts = Core.GetOptions()
-	local hudSize = Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
+	local hudSize = GetEffectiveHudSize(opts)
 	local hudRadius = hudSize / 2
 	local viewRadius = Sources.GetCurrentViewRadius() or cachedViewRadius
 	cachedViewRadius = viewRadius
@@ -190,7 +200,7 @@ function Overlay.Init(host)
 		return
 	end
 
-	local frame = CreateFrame("Frame", "FarmRadar3DOverlay", host)
+	local frame = CreateFrame("Frame", "ForeverFarmradarOverlay", host)
 	frame:SetAllPoints(host)
 	frame:SetFrameStrata("LOW")
 	frame:SetFrameLevel(host:GetFrameLevel() + 8)
@@ -252,8 +262,13 @@ function Overlay.ApplyStyle()
 		return
 	end
 	local opts = Core.GetOptions()
-	local hudSize = Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
-	local count = math.floor(Core.Clamp(opts.ringCount, 1, 3))
+	local hudSize = GetEffectiveHudSize(opts)
+	local hudAlpha = Core.Clamp(opts.hudAlpha, ns.OPTION_BOUNDS.hudAlpha[1], ns.OPTION_BOUNDS.hudAlpha[2]) / 100
+	local count = math.floor(Core.Clamp(opts.ringCount, ns.OPTION_BOUNDS.ringCount[1], ns.OPTION_BOUNDS.ringCount[2]))
+
+	if overlayFrame.SetAlpha then
+		overlayFrame:SetAlpha(hudAlpha)
+	end
 
 	for i = 1, 3 do
 		local r = rings[i]

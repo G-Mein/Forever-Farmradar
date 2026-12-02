@@ -64,6 +64,9 @@ end
 local function RegisterSlider(category, varName, optKey, label, minVal, maxVal, step, formatter, tooltip, onAfterSet)
 	local opts = Core.GetOptions()
 	local defaultVal = ns.DEFAULTS[optKey]
+	local bounds = ns.OPTION_BOUNDS[optKey]
+	local lo = (bounds and bounds[1]) or minVal
+	local hi = (bounds and bounds[2]) or maxVal
 	local setting = Settings.RegisterProxySetting(
 		category,
 		varName,
@@ -75,13 +78,13 @@ local function RegisterSlider(category, varName, optKey, label, minVal, maxVal, 
 		end,
 		function(val)
 			local num = tonumber(val) or defaultVal
-			opts[optKey] = Core.Clamp(num, minVal, maxVal)
+			opts[optKey] = Core.Clamp(num, lo, hi)
 			if onAfterSet then
 				onAfterSet(opts[optKey])
 			end
 		end
 	)
-	local sliderOpts = Settings.CreateSliderOptions(minVal, maxVal, step)
+	local sliderOpts = Settings.CreateSliderOptions(lo, hi, step)
 	if formatter and MinimalSliderWithSteppersMixin and MinimalSliderWithSteppersMixin.Label then
 		sliderOpts:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, formatter)
 	end
@@ -117,7 +120,7 @@ function Options.Init()
 		return
 	end
 
-	local mainCat, mainLayout = Settings.RegisterVerticalLayoutCategory("FarmRadar3D")
+	local mainCat, mainLayout = Settings.RegisterVerticalLayoutCategory("Forever Farmradar")
 	Options.mainCategory = mainCat
 
 	-- Hauptseite: Schnellsteuerung
@@ -125,7 +128,7 @@ function Options.Init()
 
 	local hudSetting = Settings.RegisterProxySetting(
 		mainCat,
-		"FARMRADAR3D_OPT_HUD_ACTIVE",
+		"FOREVERFARMRADAR_OPT_HUD_ACTIVE",
 		Settings.VarType.Boolean,
 		"Radar-HUD aktivieren",
 		false,
@@ -137,7 +140,7 @@ function Options.Init()
 				ns.Hud.SetShown(val)
 			end
 			if Core.hudShown ~= (val and true or false) then
-				NotifySettingNextFrame("FARMRADAR3D_OPT_HUD_ACTIVE")
+				NotifySettingNextFrame("FOREVERFARMRADAR_OPT_HUD_ACTIVE")
 			end
 		end
 	)
@@ -146,7 +149,7 @@ function Options.Init()
 		hudSetting,
 		"Blendet die echte Minimap als großes transparentes Radar um deinen Charakter (oder frei positioniert) ein. Ausschalten stellt die normale Minimap exakt wieder her."
 	)
-	registeredVars[#registeredVars + 1] = "FARMRADAR3D_OPT_HUD_ACTIVE"
+	registeredVars[#registeredVars + 1] = "FOREVERFARMRADAR_OPT_HUD_ACTIVE"
 
 	AddButtonRow(
 		mainLayout,
@@ -157,15 +160,15 @@ function Options.Init()
 				ns.Hud.Toggle()
 			end
 		end,
-		"Alternativ über Minimap-Button, /fr3d oder eigene Tastaturbelegung umschaltbar."
+		"Alternativ über Minimap-Button, /ffr (/fr3d) oder eigene Tastaturbelegung umschaltbar."
 	)
 
 	RegisterBool(
 		mainCat,
-		"FARMRADAR3D_OPT_DRAG_UNLOCKED",
+		"FOREVERFARMRADAR_OPT_DRAG_UNLOCKED",
 		"dragUnlocked",
-		"HUD-Position entsperren (mit Maus verschieben)",
-		"Zeigt einen goldenen Rahmen um das HUD, damit du das Radar beliebig um oder neben deinen Charakter ziehen kannst.",
+		"HUD entsperren (Verschieben & Größe ändern)",
+		"Zeigt einen goldenen Rahmen mit Resize-Ecke unten rechts, damit du das Radar bis an alle Bildschirmränder ziehen und live skalieren kannst.",
 		function(enabled)
 			if enabled and not Core.hudShown and ns.Hud and ns.Hud.SetShown then
 				ns.Hud.SetShown(true)
@@ -203,10 +206,10 @@ function Options.Init()
 
 	RegisterBool(
 		mainCat,
-		"FARMRADAR3D_OPT_SHOW_MINIMAP_BTN",
+		"FOREVERFARMRADAR_OPT_SHOW_MINIMAP_BTN",
 		"showMinimapButton",
 		"Minimap-Symbol anzeigen",
-		"Zeigt das verschiebbare FarmRadar3D-Medaillon an der normalen Minimap-Ecke (bleibt auch bei aktivem HUD dort).",
+		"Zeigt das verschiebbare Forever Farmradar-Medaillon an der normalen Minimap-Ecke (bleibt auch bei aktivem HUD dort).",
 		function()
 			if ns.Minimap and ns.Minimap.Refresh then
 				ns.Minimap.Refresh()
@@ -216,7 +219,7 @@ function Options.Init()
 
 	RegisterBool(
 		mainCat,
-		"FARMRADAR3D_OPT_SHOW_CONTROL_BAR",
+		"FOREVERFARMRADAR_OPT_SHOW_CONTROL_BAR",
 		"showControlBar",
 		"Kompakte HUD-Steuerleiste anzeigen",
 		"Zeigt bei aktivem HUD eine kleine Leiste über dem Radar (Aus / Schieben / BG / Optionen).",
@@ -253,25 +256,31 @@ function Options.Init()
 
 		AddSectionHeader(hudLayout, "Größe, Punkte & Transparenz")
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_HUD_SIZE", "hudSize", "Radar-Durchmesser (Pixel)",
-			220, 760, 10, function(v) return string.format("%d px", v) end,
-			"Bestimmt den sichtbaren Durchmesser des Radar-HUDs auf dem Bildschirm.",
+			hudCat, "FOREVERFARMRADAR_OPT_HUD_SIZE", "hudSize", "Radar-Durchmesser (Pixel)",
+			160, 900, 10, function(v) return string.format("%d px", v) end,
+			"Bestimmt den sichtbaren Durchmesser des Radar-HUDs auf dem Bildschirm (auch live über die Ecke unten rechts im Entsperrt-Modus änderbar).",
 			ApplyHudChange
 		)
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_DOT_SCALE", "dotScale", "Größe der gelben Dots (Dot-Scale)",
+			hudCat, "FOREVERFARMRADAR_OPT_HUD_ALPHA", "hudAlpha", "Radar-Deckkraft / Transparenz (%)",
+			15, 100, 5, function(v) return string.format("%d%%", v) end,
+			"Steuert die Gesamt-Deckkraft des kompletten Radars (Minimap, Kontrast-Scheibe, Ringe, Kompass und Overlay-Pins). Kleinere Werte = transparenter.",
+			ApplyHudChange
+		)
+		RegisterSlider(
+			hudCat, "FOREVERFARMRADAR_OPT_DOT_SCALE", "dotScale", "Größe der gelben Dots (Dot-Scale)",
 			1.0, 2.4, 0.05, function(v) return string.format("%.2fx", v) end,
 			"Vergrößert die nativen gelben Minimap-Tracking-Dots stufenlos per Minimap-Skalierung bei gleichbleibender HUD-Größe.",
 			ApplyHudChange
 		)
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_BG_FADE", "bgFade", "Minimap-Hintergrund ausblenden (%)",
+			hudCat, "FOREVERFARMRADAR_OPT_BG_FADE", "bgFade", "Minimap-Hintergrund ausblenden (%)",
 			0, 100, 5, function(v) return string.format("%d%%", v) end,
 			"Blendet nur die Minimap-Terrain-Karte bis 100% aus – gelbe Kräuter-, Erz- und Tracking-Dots bleiben voll sichtbar!",
 			ApplyHudChange
 		)
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_DISC_ALPHA", "backdropAlpha", "Dunkle Kontrast-Scheibe (%)",
+			hudCat, "FOREVERFARMRADAR_OPT_DISC_ALPHA", "backdropAlpha", "Dunkle Kontrast-Scheibe (%)",
 			0, 85, 5, function(v) return string.format("%d%%", v) end,
 			"Legt einen dezenten dunklen Hintergrund unter die Dots, damit sie über hellem Schnee oder Wüste besser hervorstechen.",
 			ApplyHudChange
@@ -279,52 +288,52 @@ function Options.Init()
 
 		AddSectionHeader(hudLayout, "Position auf dem Bildschirm")
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_OFFSET_X", "offsetX", "Horizontale Position (X)",
-			-600, 600, 5, function(v) return string.format("%d px", v) end,
-			"0 = exakt mittig um deinen Charakter; negative Werte verschieben nach links, positive nach rechts.",
+			hudCat, "FOREVERFARMRADAR_OPT_OFFSET_X", "offsetX", "Horizontale Position (X)",
+			-2500, 2500, 10, function(v) return string.format("%d px", v) end,
+			"0 = exakt mittig um deinen Charakter; negative Werte verschieben nach links, positive nach rechts (automatisch an Bildschirmränder begrenzt).",
 			ApplyHudChange
 		)
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_OFFSET_Y", "offsetY", "Vertikale Position (Y)",
-			-400, 400, 5, function(v) return string.format("%d px", v) end,
-			"0 = exakt mittig um deinen Charakter; negative Werte verschieben nach unten, positive nach oben.",
+			hudCat, "FOREVERFARMRADAR_OPT_OFFSET_Y", "offsetY", "Vertikale Position (Y)",
+			-1500, 1500, 10, function(v) return string.format("%d px", v) end,
+			"0 = exakt mittig um deinen Charakter; negative Werte verschieben nach unten, positive nach oben (automatisch an Bildschirmränder begrenzt).",
 			ApplyHudChange
 		)
 
 		AddSectionHeader(hudLayout, "Hilfslinien & Verhalten")
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_SHOW_RINGS", "showRings", "Entfernungsringe anzeigen",
+			hudCat, "FOREVERFARMRADAR_OPT_SHOW_RINGS", "showRings", "Entfernungsringe anzeigen",
 			"Zeichnet feine konzentrische Ringe über das Radar zur besseren Entfernungsabschätzung.",
 			ApplyHudChange
 		)
 		RegisterSlider(
-			hudCat, "FARMRADAR3D_OPT_RING_COUNT", "ringCount", "Anzahl der Ringe",
+			hudCat, "FOREVERFARMRADAR_OPT_RING_COUNT", "ringCount", "Anzahl der Ringe",
 			1, 3, 1, function(v) return string.format("%d", v) end,
 			"Legt fest, wie viele konzentrische Ringe gezeichnet werden (1 bis 3).",
 			ApplyHudChange
 		)
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_SHOW_COMPASS", "showCompass", "Kompass (N / O / S / W) anzeigen",
+			hudCat, "FOREVERFARMRADAR_OPT_SHOW_COMPASS", "showCompass", "Kompass (N / O / S / W) anzeigen",
 			"Zeigt die Himmelsrichtungen am äußeren Radar-Rand (dreht sich mit, wenn Minimap-Rotation aktiv ist).",
 			ApplyHudChange
 		)
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_SHOW_CROSSHAIR", "showCrosshair", "Fadenkreuz in der Mitte anzeigen",
+			hudCat, "FOREVERFARMRADAR_OPT_SHOW_CROSSHAIR", "showCrosshair", "Fadenkreuz in der Mitte anzeigen",
 			"Zeigt ein dezentes Fadenkreuz exakt auf der Spielerposition.",
 			ApplyHudChange
 		)
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_AUTO_ROTATE", "autoRotate", "Minimap-Rotation erzwingen",
+			hudCat, "FOREVERFARMRADAR_OPT_AUTO_ROTATE", "autoRotate", "Minimap-Rotation erzwingen",
 			"Dreht das Radar automatisch mit der Blickrichtung deines Charakters (oben = Blickrichtung).",
 			ApplyHudChange
 		)
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_CLICK_THROUGH", "clickThrough", "Mausklicks durchlassen (Click-Through)",
+			hudCat, "FOREVERFARMRADAR_OPT_CLICK_THROUGH", "clickThrough", "Mausklicks durchlassen (Click-Through)",
 			"Wenn aktiv, blockiert das Radar weder Kameradrehung noch das Anklicken von Gegnern, Loot oder Knoten in der 3D-Welt.",
 			ApplyHudChange
 		)
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_HIDE_INSTANCE", "hideInInstance", "In Instanzen automatisch ausblenden",
+			hudCat, "FOREVERFARMRADAR_OPT_HIDE_INSTANCE", "hideInInstance", "In Instanzen automatisch ausblenden",
 			"Pausiert das Radar-HUD automatisch in Dungeons/Schlachtzügen (dort sperrt WoW die genaue Spieler-Koordinatenabfrage).",
 			function()
 				if ns.Hud and ns.Hud.CheckInstanceState then
@@ -333,7 +342,7 @@ function Options.Init()
 			end
 		)
 		RegisterBool(
-			hudCat, "FARMRADAR3D_OPT_RESTORE_LOGIN", "restoreOnLogin", "HUD-Status nach Reload/Login beibehalten",
+			hudCat, "FOREVERFARMRADAR_OPT_RESTORE_LOGIN", "restoreOnLogin", "HUD-Status nach Reload/Login beibehalten",
 			"Wenn aktiv, schaltet sich das HUD beim Einloggen automatisch wieder ein, sofern es zuletzt aktiv war.",
 			nil
 		)
@@ -344,13 +353,13 @@ function Options.Init()
 
 		AddSectionHeader(filterLayout, "Overlay-Darstellung")
 		RegisterSlider(
-			filterCat, "FARMRADAR3D_OPT_PIN_SCALE", "pinScale", "Overlay-Pin-Größe",
+			filterCat, "FOREVERFARMRADAR_OPT_PIN_SCALE", "pinScale", "Overlay-Pin-Größe",
 			0.6, 1.8, 0.1, function(v) return string.format("%.1fx", v) end,
 			"Skaliert die zusätzlichen Overlay-Icons (Quests, Kürschnern, Dienste, Datenbank-Spawns).",
 			ApplyOverlayChange
 		)
 		RegisterSlider(
-			filterCat, "FARMRADAR3D_OPT_PIN_ALPHA", "pinAlpha", "Overlay-Pin-Deckkraft (%)",
+			filterCat, "FOREVERFARMRADAR_OPT_PIN_ALPHA", "pinAlpha", "Overlay-Pin-Deckkraft (%)",
 			20, 100, 5, function(v) return string.format("%d%%", v) end,
 			"Transparenz der Overlay-Icons auf dem Radar.",
 			ApplyOverlayChange
@@ -358,30 +367,30 @@ function Options.Init()
 
 		AddSectionHeader(filterLayout, "Quest-Items & Quest-Ziele")
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_QUEST_ITEMS", "showQuestItems", "Quest-Items & Quest-Objekte hervorheben",
+			filterCat, "FOREVERFARMRADAR_OPT_QUEST_ITEMS", "showQuestItems", "Quest-Items & Quest-Objekte hervorheben",
 			"Zeigt Quest-Gegenstände, Sammelobjekte und Interaktionsziele aus Questie deutlich auf dem Radar.",
 			ApplyOverlayChange
 		)
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_QUEST_OBJ", "showQuestObjectives", "Übrige aktive Quest-Ziele anzeigen",
+			filterCat, "FOREVERFARMRADAR_OPT_QUEST_OBJ", "showQuestObjectives", "Übrige aktive Quest-Ziele anzeigen",
 			"Zeigt Gegner- und Abgabeziele aktiver Quests (Questie + Blizzard-Fallback).",
 			ApplyOverlayChange
 		)
 
 		AddSectionHeader(filterLayout, "Kürschnerei / Leder (nur mit Beruf aktiv)")
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_SKIN_CORPSES", "showSkinningCorpses", "Kürschner-Leichen-Marker mit Timer",
+			filterCat, "FOREVERFARMRADAR_OPT_SKIN_CORPSES", "showSkinningCorpses", "Kürschner-Leichen-Marker mit Timer",
 			"Aktiviert sich automatisch NUR wenn dieser Charakter Kürschnerei beherrscht: Markiert gelootete kürschnerbare Wildtiere/Drachkin per Countdown (nützlich bei Multi-Pulls) und löscht den Marker automatisch nach dem Kürschnern.",
 			ApplyOverlayChange
 		)
 		RegisterSlider(
-			filterCat, "FARMRADAR3D_OPT_SKIN_DURATION", "skinningCorpseDuration", "Leichen-Marker Laufzeit (Sekunden)",
+			filterCat, "FOREVERFARMRADAR_OPT_SKIN_DURATION", "skinningCorpseDuration", "Leichen-Marker Laufzeit (Sekunden)",
 			60, 300, 15, function(v) return string.format("%ds", v) end,
 			"Wie lange ungekürschnerte Leichen-Marker sichtbar bleiben.",
 			nil
 		)
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_SKIN_LEARNED", "showLearnedSkinning", "Gelernte Kürschner-Spots anzeigen",
+			filterCat, "FOREVERFARMRADAR_OPT_SKIN_LEARNED", "showLearnedSkinning", "Gelernte Kürschner-Spots anzeigen",
 			"Speichert beim Kürschnern automatisch den Fundort und zeigt bewährte Spot-Positionen dezent auf dem Radar.",
 			ApplyOverlayChange
 		)
@@ -399,17 +408,17 @@ function Options.Init()
 
 		AddSectionHeader(filterLayout, "Kräuter & Erze (Zusatz-Spawns)")
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_HERB_SPAWNS", "showHerbSpawns", "Bekannte Kräuter-Spawns überlagern (QuestieDB)",
+			filterCat, "FOREVERFARMRADAR_OPT_HERB_SPAWNS", "showHerbSpawns", "Bekannte Kräuter-Spawns überlagern (QuestieDB)",
 			"Hinweis: Echte gespawnte Kräuter siehst du über die gelben Live-Dots der Minimap. Diese Option blendet zusätzlich alle bekannten Spawnpunkte aus QuestieDB + selbst gesammelte Nodes (inkl. Cooldown-Abdunklung) ein.",
 			ApplyOverlayChange
 		)
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_ORE_SPAWNS", "showOreSpawns", "Bekannte Erz-Spawns überlagern (QuestieDB)",
+			filterCat, "FOREVERFARMRADAR_OPT_ORE_SPAWNS", "showOreSpawns", "Bekannte Erz-Spawns überlagern (QuestieDB)",
 			"Hinweis: Echte gespawnte Erzadern siehst du über die gelben Live-Dots der Minimap. Diese Option blendet zusätzlich alle bekannten Spawnpunkte aus QuestieDB + selbst abgebaute Nodes ein.",
 			ApplyOverlayChange
 		)
 		RegisterSlider(
-			filterCat, "FARMRADAR3D_OPT_GATHER_CD", "gatherCooldown", "Abgebaut-Cooldown-Ausblendung (Sekunden)",
+			filterCat, "FOREVERFARMRADAR_OPT_GATHER_CD", "gatherCooldown", "Abgebaut-Cooldown-Ausblendung (Sekunden)",
 			60, 600, 30, function(v) return string.format("%ds", v) end,
 			"Dunkelt bekannte Kräuter-/Erz-Spawns nach dem Sammeln vorübergehend ab.",
 			nil
@@ -417,7 +426,7 @@ function Options.Init()
 
 		AddSectionHeader(filterLayout, "Minimap-Dienste (Rep / Mail / Bank / Lehrer)")
 		RegisterBool(
-			filterCat, "FARMRADAR3D_OPT_HIGHLIGHT_SERVICES", "highlightActiveServices", "Aktive Minimap-Dienste klar hervorheben",
+			filterCat, "FOREVERFARMRADAR_OPT_HIGHLIGHT_SERVICES", "highlightActiveServices", "Aktive Minimap-Dienste klar hervorheben",
 			"Zeigt NPCs und Briefkästen für deine aktuell in der Minimap angehakten Tracking-Dienste zusätzlich mit deutlichen Icons auf dem HUD.",
 			ApplyOverlayChange
 		)
@@ -428,7 +437,7 @@ function Options.Init()
 
 		AddSectionHeader(trackLayout, "Live-Synchronisation mit Blizzard-Minimap-Tracking")
 		for _, def in ipairs(ns.SERVICE_TRACKING) do
-			local varName = "FARMRADAR3D_TRACK_" .. def.key
+			local varName = "FOREVERFARMRADAR_TRACK_" .. def.key
 			local setting = Settings.RegisterProxySetting(
 				trackCat,
 				varName,
@@ -472,14 +481,15 @@ function Options.Init()
 end
 
 function Options.NotifyHUDState()
-	NotifySetting("FARMRADAR3D_OPT_HUD_ACTIVE")
-	NotifySetting("FARMRADAR3D_OPT_DRAG_UNLOCKED")
+	NotifySetting("FOREVERFARMRADAR_OPT_HUD_ACTIVE")
+	NotifySetting("FOREVERFARMRADAR_OPT_DRAG_UNLOCKED")
 end
 
 function Options.NotifyPosition()
-	NotifySetting("FARMRADAR3D_OPT_OFFSET_X")
-	NotifySetting("FARMRADAR3D_OPT_OFFSET_Y")
-	NotifySetting("FARMRADAR3D_OPT_DRAG_UNLOCKED")
+	NotifySetting("FOREVERFARMRADAR_OPT_OFFSET_X")
+	NotifySetting("FOREVERFARMRADAR_OPT_OFFSET_Y")
+	NotifySetting("FOREVERFARMRADAR_OPT_HUD_SIZE")
+	NotifySetting("FOREVERFARMRADAR_OPT_DRAG_UNLOCKED")
 end
 
 function Options.NotifyTracking()
@@ -497,7 +507,7 @@ end
 
 function Options.OpenCategory(cat)
 	if InCombatLockdown and InCombatLockdown() then
-		Core.Print("Einstellungsfenster kann im Kampf nicht geöffnet werden (/fr3d, /fr3d bg, /fr3d move funktionieren weiter).", true)
+		Core.Print("Einstellungsfenster kann im Kampf nicht geöffnet werden (/ffr, /ffr bg, /ffr alpha, /ffr move funktionieren weiter).", true)
 		return
 	end
 	local target = cat or Options.mainCategory

@@ -1,14 +1,14 @@
 <Bindings>
-  <Binding name="FARMRADAR3D_TOGGLE_HUD" category="BINDING_HEADER_FARMRADAR3D">
-    FarmRadar3D_ToggleHUD();
+  <Binding name="FOREVERFARMRADAR_TOGGLE_HUD" category="BINDING_HEADER_FOREVERFARMRADAR">
+    ForeverFarmradar_ToggleHUD();
   </Binding>
-  <Binding name="FARMRADAR3D_TOGGLE_BG" category="BINDING_HEADER_FARMRADAR3D">
-    FarmRadar3D_ToggleBackground();
+  <Binding name="FOREVERFARMRADAR_TOGGLE_BG" category="BINDING_HEADER_FOREVERFARMRADAR">
+    ForeverFarmradar_ToggleBackground();
   </Binding>
-  <Binding name="FARMRADAR3D_TOGGLE_DRAG" category="BINDING_HEADER_FARMRADAR3D">
-    FarmRadar3D_ToggleDragMode();
+  <Binding name="FOREVERFARMRADAR_TOGGLE_DRAG" category="BINDING_HEADER_FOREVERFARMRADAR">
+    ForeverFarmradar_ToggleDragMode();
   </Binding>
-  <Binding name="FARMRADAR3D_OPEN_OPTIONS" category="BINDING_HEADER_FARMRADAR3D">
-    FarmRadar3D_OpenOptions();
+  <Binding name="FOREVERFARMRADAR_OPEN_OPTIONS" category="BINDING_HEADER_FOREVERFARMRADAR">
+    ForeverFarmradar_OpenOptions();
   </Binding>
 </Bindings>

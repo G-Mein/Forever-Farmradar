@@ -7,15 +7,22 @@ ns.Hud = Hud
 
 local MASK_SQUARE = "Interface\\BUTTONS\\WHITE8X8"
 local MASK_ROUND_DEFAULT = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local DRAG_HINT_DEFAULT = "Forever Farmradar: Ziehen = Verschieben | Ecke unten rechts = Größe"
 
 local hostFrame = nil
 local backdropDisc = nil
 local dragBorder = nil
+local dragHint = nil
+local resizeHandle = nil
+local isResizing = false
+local resizeStartSize = nil
+local resizeStartDist = nil
 local controlBar = nil
 local controlButtons = {}
 
 local snapshot = nil
 local pendingHudState = nil
+local pendingLayoutApply = false
 local pendingRotateRestore = nil
 local suspendedByInstance = false
 
@@ -236,12 +243,55 @@ local function UpdateControlBarVisuals()
 	end
 end
 
+local function GetDynamicOffsetBounds(hudSize)
+	local bX = ns.OPTION_BOUNDS.offsetX
+	local bY = ns.OPTION_BOUNDS.offsetY
+	local halfSize = (hudSize or ns.DEFAULTS.hudSize) * 0.5
+	local uiW = UIParent and UIParent.GetWidth and UIParent:GetWidth() or 0
+	local uiH = UIParent and UIParent.GetHeight and UIParent:GetHeight() or 0
+	local maxX = bX[2]
+	local maxY = bY[2]
+	if Core.IsFiniteNumber(uiW) and uiW > 0 then
+		maxX = Core.Clamp(math.max(0, math.floor((uiW * 0.5) - halfSize + 0.5)), 0, bX[2])
+	end
+	if Core.IsFiniteNumber(uiH) and uiH > 0 then
+		maxY = Core.Clamp(math.max(0, math.floor((uiH * 0.5) - halfSize + 0.5)), 0, bY[2])
+	end
+	return -maxX, maxX, -maxY, maxY
+end
+
+local function StopResizing(notify, skipApply)
+	local wasResizing = isResizing
+	isResizing = false
+	resizeStartSize = nil
+	resizeStartDist = nil
+	if resizeHandle then
+		resizeHandle:SetScript("OnUpdate", nil)
+	end
+	if dragHint then
+		dragHint:SetText(DRAG_HINT_DEFAULT)
+	end
+	if wasResizing then
+		local opts = Core.GetOptions()
+		local hudSize = Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
+		local minX, maxX, minY, maxY = GetDynamicOffsetBounds(hudSize)
+		opts.offsetX = math.floor(Core.Clamp(opts.offsetX or 0, minX, maxX) + 0.5)
+		opts.offsetY = math.floor(Core.Clamp(opts.offsetY or 0, minY, maxY) + 0.5)
+		if (not skipApply) and Core.hudShown then
+			Hud.ApplyLayout()
+		end
+		if notify and ns.Options and ns.Options.NotifyPosition then
+			ns.Options.NotifyPosition()
+		end
+	end
+end
+
 local function EnsureHostFrame()
 	if hostFrame then
 		return hostFrame
 	end
 
-	local host = CreateFrame("Frame", "FarmRadar3DHost", UIParent)
+	local host = CreateFrame("Frame", "ForeverFarmradarHost", UIParent)
 	host:SetSize(420, 420)
 	host:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 	host:SetFrameStrata("LOW")
@@ -260,6 +310,9 @@ local function EnsureHostFrame()
 
 	local border = CreateFrame("Frame", nil, host, "BackdropTemplate")
 	border:SetAllPoints(host)
+	border:SetFrameStrata("LOW")
+	border:SetFrameLevel(host:GetFrameLevel() + 12)
+	border:EnableMouse(false)
 	border:SetBackdrop({
 		edgeFile = "Interface\\Buttons\\WHITE8x8",
 		edgeSize = 2,
@@ -272,15 +325,126 @@ local function EnsureHostFrame()
 	hint:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
 	hint:SetPoint("TOP", border, "BOTTOM", 0, -6)
 	hint:SetTextColor(1.0, 0.85, 0.20, 1.0)
-	hint:SetText("FarmRadar3D: Ziehen zum Verschieben")
+	hint:SetText(DRAG_HINT_DEFAULT)
+	dragHint = hint
+
+	-- Live-Resize-Griff unten rechts am Rahmen
+	local grip = CreateFrame("Button", nil, border, "BackdropTemplate")
+	grip:SetSize(22, 22)
+	grip:SetPoint("BOTTOMRIGHT", border, "BOTTOMRIGHT", 2, -2)
+	grip:SetFrameStrata("MEDIUM")
+	grip:SetFrameLevel(border:GetFrameLevel() + 2)
+	grip:EnableMouse(true)
+	grip:SetBackdrop({
+		bgFile = "Interface\\Buttons\\WHITE8x8",
+		edgeFile = "Interface\\Buttons\\WHITE8x8",
+		edgeSize = 1,
+	})
+	grip:SetBackdropColor(0.08, 0.12, 0.14, 0.90)
+	grip:SetBackdropBorderColor(1.0, 0.82, 0.15, 0.95)
+
+	for i = 1, 3 do
+		local barTex = grip:CreateTexture(nil, "OVERLAY")
+		local span = 4 + i * 3
+		barTex:SetSize(span, 2)
+		barTex:SetPoint("BOTTOMRIGHT", grip, "BOTTOMRIGHT", -3, 2 + (i - 1) * 4)
+		barTex:SetColorTexture(1.0, 0.85, 0.25, 0.95)
+	end
+
+	grip:SetScript("OnEnter", function(self)
+		self:SetBackdropBorderColor(0.35, 1.0, 0.65, 1.0)
+		if GameTooltip then
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText("Größe ändern", 1, 0.85, 0.2)
+			GameTooltip:AddLine("Linke Maustaste gedrückt halten und ziehen (160–900 px).", 1, 1, 1, true)
+			GameTooltip:Show()
+		end
+	end)
+
+	grip:SetScript("OnLeave", function(self)
+		self:SetBackdropBorderColor(1.0, 0.82, 0.15, 0.95)
+		if GameTooltip then
+			GameTooltip:Hide()
+		end
+	end)
+
+	grip:SetScript("OnMouseDown", function(self, button)
+		if button ~= "LeftButton" then
+			return
+		end
+		local opts = Core.GetOptions()
+		if not opts.dragUnlocked or IsWidgetProtectedInCombat(Minimap) then
+			return
+		end
+		local initScale = UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
+		local initCurX, initCurY = GetCursorPosition()
+		local initCx, initCy = host:GetCenter()
+		if not (
+			Core.IsFiniteNumber(initScale) and initScale > 0
+			and Core.IsFiniteNumber(initCurX) and Core.IsFiniteNumber(initCurY)
+			and Core.IsFiniteNumber(initCx) and Core.IsFiniteNumber(initCy)
+		) then
+			return
+		end
+		resizeStartSize = Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
+		resizeStartDist = math.max(math.abs((initCurX / initScale) - initCx), math.abs((initCurY / initScale) - initCy))
+		isResizing = true
+		self:SetScript("OnUpdate", function()
+			local curOpts = Core.GetOptions()
+			if not isResizing or not Core.hudShown or not curOpts.dragUnlocked or IsWidgetProtectedInCombat(Minimap) then
+				StopResizing(true, false)
+				return
+			end
+			if IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then
+				StopResizing(true, false)
+				return
+			end
+			local scale = UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
+			if not Core.IsFiniteNumber(scale) or scale <= 0 then
+				return
+			end
+			local curX, curY = GetCursorPosition()
+			local cx, cy = host:GetCenter()
+			if not (Core.IsFiniteNumber(curX) and Core.IsFiniteNumber(curY) and Core.IsFiniteNumber(cx) and Core.IsFiniteNumber(cy)) then
+				return
+			end
+			local curDist = math.max(math.abs((curX / scale) - cx), math.abs((curY / scale) - cy))
+			local delta = curDist - (resizeStartDist or curDist)
+			local baseSize = resizeStartSize or curOpts.hudSize
+			local targetSize = math.floor(Core.Clamp(baseSize + 2 * delta, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2]) + 0.5)
+			if targetSize ~= curOpts.hudSize then
+				curOpts.hudSize = targetSize
+				Hud.ApplyLayout()
+			end
+			if dragHint then
+				dragHint:SetText(string.format("Forever Farmradar: Größe %d x %d px", curOpts.hudSize, curOpts.hudSize))
+			end
+		end)
+	end)
+
+	grip:SetScript("OnMouseUp", function(_, button)
+		if button == "LeftButton" and isResizing then
+			StopResizing(true, false)
+		end
+	end)
+
+	grip:SetScript("OnHide", function()
+		if isResizing then
+			StopResizing(true, true)
+		end
+	end)
+	resizeHandle = grip
 
 	host:SetScript("OnHide", function(self)
+		if isResizing then
+			StopResizing(true, true)
+		end
 		self:StopMovingOrSizing()
 	end)
 
 	host:SetScript("OnDragStart", function(self)
 		local opts = Core.GetOptions()
-		if opts.dragUnlocked and not (InCombatLockdown and InCombatLockdown() and Minimap and Minimap.IsProtected and Minimap:IsProtected()) then
+		if not isResizing and opts.dragUnlocked and not IsWidgetProtectedInCombat(Minimap) then
 			self:StartMoving()
 		end
 	end)
@@ -291,10 +455,10 @@ local function EnsureHostFrame()
 		local ux, uy = UIParent:GetCenter()
 		if cx and cy and ux and uy then
 			local opts = Core.GetOptions()
-			local bX = ns.OPTION_BOUNDS.offsetX
-			local bY = ns.OPTION_BOUNDS.offsetY
-			opts.offsetX = math.floor(Core.Clamp(cx - ux, bX[1], bX[2]) + 0.5)
-			opts.offsetY = math.floor(Core.Clamp(cy - uy, bY[1], bY[2]) + 0.5)
+			local hudSize = Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
+			local minX, maxX, minY, maxY = GetDynamicOffsetBounds(hudSize)
+			opts.offsetX = math.floor(Core.Clamp(cx - ux, minX, maxX) + 0.5)
+			opts.offsetY = math.floor(Core.Clamp(cy - uy, minY, maxY) + 0.5)
 			Hud.ApplyLayout()
 			if ns.Options and ns.Options.NotifyPosition then
 				ns.Options.NotifyPosition()
@@ -302,10 +466,11 @@ local function EnsureHostFrame()
 		end
 	end)
 
-	-- Kompakte Steuerleiste oberhalb des Radar-Kreises
-	local bar = CreateFrame("Frame", "FarmRadar3DControlBar", host, "BackdropTemplate")
+	-- Kompakte Steuerleiste oberhalb (oder bei oberer Kante unterhalb) des Radar-Kreises
+	local bar = CreateFrame("Frame", "ForeverFarmradarControlBar", host, "BackdropTemplate")
 	bar:SetSize(284, 24)
 	bar:SetPoint("BOTTOM", host, "TOP", 0, 8)
+	bar:SetClampedToScreen(true)
 	bar:SetFrameStrata("MEDIUM")
 	bar:SetBackdrop({
 		bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -358,7 +523,7 @@ local function EnsureHostFrame()
 
 	MakeBarBtn("drag", "Schieben", 72, 52, function()
 		Hud.ToggleDragMode()
-	end, "HUD-Position entsperren oder sperren")
+	end, "HUD-Position & Größe entsperren oder sperren")
 
 	MakeBarBtn("bg", "BG", 76, 128, function()
 		Hud.ToggleBackground()
@@ -368,7 +533,7 @@ local function EnsureHostFrame()
 		if ns.Options and ns.Options.Open then
 			ns.Options.Open()
 		end
-	end, "FarmRadar3D-Einstellungen öffnen")
+	end, "Forever Farmradar-Einstellungen öffnen")
 
 	controlBar = bar
 	hostFrame = host
@@ -386,15 +551,37 @@ function Hud.ApplyLayout()
 	local opts = Core.GetOptions()
 
 	local hudSize = Core.Clamp(opts.hudSize, ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
+	local hudAlpha = Core.Clamp(opts.hudAlpha, ns.OPTION_BOUNDS.hudAlpha[1], ns.OPTION_BOUNDS.hudAlpha[2]) / 100
 	local dotScale = Core.Clamp(opts.dotScale, ns.OPTION_BOUNDS.dotScale[1], ns.OPTION_BOUNDS.dotScale[2])
-	local bgAlpha = 1.0 - (Core.Clamp(opts.bgFade, 0, 100) / 100)
-	local discAlpha = Core.Clamp(opts.backdropAlpha, 0, 85) / 100
+	local bgAlpha = (1.0 - (Core.Clamp(opts.bgFade, ns.OPTION_BOUNDS.bgFade[1], ns.OPTION_BOUNDS.bgFade[2]) / 100)) * hudAlpha
+	local discAlpha = (Core.Clamp(opts.backdropAlpha, ns.OPTION_BOUNDS.backdropAlpha[1], ns.OPTION_BOUNDS.backdropAlpha[2]) / 100) * hudAlpha
+	local minX, maxX, minY, maxY = GetDynamicOffsetBounds(hudSize)
+	local drawX = math.floor(Core.Clamp(opts.offsetX or 0, minX, maxX) + 0.5)
+	local drawY = math.floor(Core.Clamp(opts.offsetY or 0, minY, maxY) + 0.5)
 
 	local minimapProtected = IsWidgetProtectedInCombat(Minimap)
-	if not minimapProtected then
+	if minimapProtected then
+		pendingLayoutApply = true
+	else
+		pendingLayoutApply = false
 		host:SetSize(hudSize, hudSize)
 		host:ClearAllPoints()
-		host:SetPoint("CENTER", UIParent, "CENTER", opts.offsetX or 0, opts.offsetY or 0)
+		host:SetPoint("CENTER", UIParent, "CENTER", drawX, drawY)
+	end
+
+	if controlBar then
+		local uiH = UIParent and UIParent.GetHeight and UIParent:GetHeight() or 0
+		local placeBelow = Core.IsFiniteNumber(uiH) and uiH > 0 and ((drawY + (hudSize * 0.5) + 36) > (uiH * 0.5))
+		controlBar:ClearAllPoints()
+		if placeBelow then
+			controlBar:SetPoint("TOP", host, "BOTTOM", 0, -8)
+		else
+			controlBar:SetPoint("BOTTOM", host, "TOP", 0, 8)
+		end
+		if dragHint then
+			dragHint:ClearAllPoints()
+			dragHint:SetPoint("TOP", dragBorder, "BOTTOM", 0, (placeBelow and opts.showControlBar) and -36 or -6)
+		end
 	end
 
 	if backdropDisc then
@@ -402,6 +589,9 @@ function Hud.ApplyLayout()
 	end
 
 	local unlockDrag = opts.dragUnlocked == true
+	if (not unlockDrag) and isResizing then
+		StopResizing(true, true)
+	end
 	host:EnableMouse(unlockDrag)
 	if dragBorder then
 		dragBorder:SetShown(unlockDrag)
@@ -571,7 +761,7 @@ function Hud.ToggleDragMode()
 	if ns.Options and ns.Options.NotifyAll then
 		ns.Options.NotifyAll()
 	end
-	Core.Print(opts.dragUnlocked and "HUD entsperrt: Mit linker Maustaste verschieben." or "HUD-Position gesperrt.")
+	Core.Print(opts.dragUnlocked and "HUD entsperrt: Mit linker Maustaste verschieben, Ecke unten rechts für Größe." or "HUD-Position & Größe gesperrt.")
 end
 
 function Hud.CenterPosition()
@@ -590,6 +780,12 @@ function Hud.OnRegenEnabled()
 		local nextState = pendingHudState
 		pendingHudState = nil
 		Hud.SetShown(nextState, true)
+	end
+	if pendingLayoutApply and Core.hudShown then
+		pendingLayoutApply = false
+		Hud.ApplyLayout()
+	else
+		pendingLayoutApply = false
 	end
 	if pendingRotateRestore ~= nil and (not Core.hudShown) and type(SetCVar) == "function" then
 		local val = pendingRotateRestore

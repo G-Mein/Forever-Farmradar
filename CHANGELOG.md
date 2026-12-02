@@ -1,4 +1,14 @@
-# CHANGELOG - FarmRadar3D
+# CHANGELOG - Forever Farmradar
+
+## [1.1.0] - 2026-12-02
+### Changed
+- Vollstaendige Umbenennung auf `Forever Farmradar` (`ForeverFarmradar/`, `ForeverFarmradar.toc`, `ForeverFarmradar.lua`, `ForeverFarmradar.png`, `ForeverFarmradarDB`, Bindings, Frames, Asset-Pfade, Settings, Chat-Prefix, Tooltips) inkl. `X-Website` auf https://github.com/G-Mein/Forever-Farmradar; alte Slash-Aliase (`/fr3d`, `/farmradar`, `/farmradar3d`) bleiben zusaetzlich erhalten.
+- Aufloesungsunabhaengiges Verschieben bis an alle aeusseren Bildschirmraender (dynamische Grenzen aus `UIParent:GetWidth()/GetHeight()`, erweiterte `offsetX` -2500..2500 / `offsetY` -1500..1500).
+- Erweiterter Radar-Durchmesser auf 160..900 px.
+### Added
+- Interaktiver Live-Resize-Griff unten rechts am Entsperrt-Rahmen (1:1 Kreis, Live-Pixel-Anzeige, Combat-Guard, Settings-Sync).
+- Gesamt-Radar-Transparenz / Deckkraft (`hudAlpha` 15..100%) fuer Minimap, Kontrast-Scheibe und Overlay-Elemente in Settings (`HUD & Darstellung`) und per `/ffr alpha <15-100>`.
+- Neue Slash-Aliase `/ffr` und `/foreverfarmradar`.
 
 ## [1.0.0] - 2026-11-24
 ### Added

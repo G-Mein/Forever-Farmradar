@@ -10,38 +10,39 @@ local MinimapMod = ns.Minimap
 local loginRestoreApplied = false
 
 -- Globale Keybind-Einstiegspunkte fuer Bindings.xml
-function FarmRadar3D_ToggleHUD()
+function ForeverFarmradar_ToggleHUD()
 	Hud.Toggle()
 end
 
-function FarmRadar3D_ToggleBackground()
+function ForeverFarmradar_ToggleBackground()
 	Hud.ToggleBackground()
 end
 
-function FarmRadar3D_ToggleDragMode()
+function ForeverFarmradar_ToggleDragMode()
 	Hud.ToggleDragMode()
 end
 
-function FarmRadar3D_OpenOptions()
+function ForeverFarmradar_OpenOptions()
 	Options.Open()
 end
 
 local function PrintHelp()
-	Core.Print("Befehle: /fr3d (oder /farmradar)")
-	Core.Print("  /fr3d              -> Radar-HUD ein-/ausschalten")
-	Core.Print("  /fr3d config       -> Einstellungen öffnen")
-	Core.Print("  /fr3d bg [0..100]  -> Minimap-Hintergrund umschalten oder % Ausblendung setzen")
-	Core.Print("  /fr3d scale <1-2.4>-> Dot-Größe setzen (z.B. /fr3d scale 1.6)")
-	Core.Print("  /fr3d size <px>    -> Radar-Durchmesser in Pixeln setzen (220..760)")
-	Core.Print("  /fr3d move         -> Position entsperren/sperren")
-	Core.Print("  /fr3d center       -> Radar wieder mittig um Charakter zentrieren")
-	Core.Print("  /fr3d status       -> Status und erkannte Berufe/Tracking anzeigen")
-	Core.Print("  /fr3d reset        -> Einstellungen zurücksetzen")
+	Core.Print("Befehle: /ffr (oder /foreverfarmradar, /fr3d, /farmradar)")
+	Core.Print("  /ffr                -> Radar-HUD ein-/ausschalten")
+	Core.Print("  /ffr config         -> Einstellungen öffnen")
+	Core.Print("  /ffr bg [0..100]    -> Minimap-Hintergrund umschalten oder % Ausblendung setzen")
+	Core.Print("  /ffr alpha <15-100> -> Gesamt-Deckkraft / Transparenz des Radars setzen")
+	Core.Print("  /ffr scale <1-2.4>  -> Dot-Größe setzen (z.B. /ffr scale 1.6)")
+	Core.Print("  /ffr size <160-900> -> Radar-Durchmesser in Pixeln setzen")
+	Core.Print("  /ffr move           -> Position & Größe entsperren/sperren")
+	Core.Print("  /ffr center         -> Radar wieder mittig um Charakter zentrieren")
+	Core.Print("  /ffr status         -> Status und erkannte Berufe/Tracking anzeigen")
+	Core.Print("  /ffr reset          -> Einstellungen zurücksetzen")
 end
 
 local function HandleSlashCommand(input)
 	local text = tostring(input or ""):match("^%s*(.-)%s*$")
-	if text == "" or text == "toggle" then
+	if text == "" or string.lower(text) == "toggle" then
 		Hud.Toggle()
 		return
 	end
@@ -53,9 +54,9 @@ local function HandleSlashCommand(input)
 		Options.Open()
 	elseif cmd == "bg" or cmd == "fade" then
 		if rest ~= "" then
-			local num = tonumber(rest)
+			local num = Core.SafeNumber(rest)
 			if num then
-				Core.GetOptions().bgFade = Core.Clamp(math.floor(num + 0.5), 0, 100)
+				Core.GetOptions().bgFade = Core.Clamp(math.floor(num + 0.5), ns.OPTION_BOUNDS.bgFade[1], ns.OPTION_BOUNDS.bgFade[2])
 				Hud.ApplyLayout()
 				Options.NotifyAll()
 				Core.Print("Minimap-Hintergrund-Ausblendung auf " .. tostring(Core.GetOptions().bgFade) .. "% gesetzt.")
@@ -63,25 +64,35 @@ local function HandleSlashCommand(input)
 			end
 		end
 		Hud.ToggleBackground()
+	elseif cmd == "alpha" or cmd == "transparenz" or cmd == "opacity" then
+		local num = Core.SafeNumber(rest)
+		if num then
+			Core.GetOptions().hudAlpha = Core.Clamp(math.floor(num + 0.5), ns.OPTION_BOUNDS.hudAlpha[1], ns.OPTION_BOUNDS.hudAlpha[2])
+			Hud.ApplyLayout()
+			Options.NotifyAll()
+			Core.Print("Radar-Deckkraft auf " .. tostring(Core.GetOptions().hudAlpha) .. "% gesetzt.")
+		else
+			Core.Print("Verwendung: /ffr alpha 15 bis 100", true)
+		end
 	elseif cmd == "scale" then
-		local num = tonumber(rest)
+		local num = Core.SafeNumber(rest)
 		if num then
 			Core.GetOptions().dotScale = Core.Clamp(num, ns.OPTION_BOUNDS.dotScale[1], ns.OPTION_BOUNDS.dotScale[2])
 			Hud.ApplyLayout()
 			Options.NotifyAll()
 			Core.Print(string.format("Dot-Scale auf %.2fx gesetzt.", Core.GetOptions().dotScale))
 		else
-			Core.Print("Verwendung: /fr3d scale 1.0 bis 2.4", true)
+			Core.Print("Verwendung: /ffr scale 1.0 bis 2.4", true)
 		end
 	elseif cmd == "size" then
-		local num = tonumber(rest)
+		local num = Core.SafeNumber(rest)
 		if num then
 			Core.GetOptions().hudSize = Core.Clamp(math.floor(num + 0.5), ns.OPTION_BOUNDS.hudSize[1], ns.OPTION_BOUNDS.hudSize[2])
 			Hud.ApplyLayout()
 			Options.NotifyAll()
 			Core.Print("Radar-Größe auf " .. tostring(Core.GetOptions().hudSize) .. " px gesetzt.")
 		else
-			Core.Print("Verwendung: /fr3d size 220 bis 760", true)
+			Core.Print("Verwendung: /ffr size 160 bis 900", true)
 		end
 	elseif cmd == "move" or cmd == "drag" or cmd == "lock" then
 		Hud.ToggleDragMode()
@@ -118,6 +129,8 @@ local optionalEvents = {
 	"UPDATE_MOUSEOVER_UNIT",
 	"UNIT_SPELLCAST_SENT",
 	"UNIT_SPELLCAST_SUCCEEDED",
+	"UI_SCALE_CHANGED",
+	"DISPLAY_SIZE_CHANGED",
 }
 for _, ev in ipairs(optionalEvents) do
 	pcall(eventFrame.RegisterEvent, eventFrame, ev)
@@ -129,10 +142,12 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
 			self:UnregisterEvent("ADDON_LOADED")
 			Core.InitDB()
 
-			SLASH_FARMRADAR3D1 = "/fr3d"
-			SLASH_FARMRADAR3D2 = "/farmradar"
-			SLASH_FARMRADAR3D3 = "/farmradar3d"
-			SlashCmdList["FARMRADAR3D"] = HandleSlashCommand
+			SLASH_FOREVERFARMRADAR1 = "/ffr"
+			SLASH_FOREVERFARMRADAR2 = "/foreverfarmradar"
+			SLASH_FOREVERFARMRADAR3 = "/farmradar"
+			SLASH_FOREVERFARMRADAR4 = "/fr3d"
+			SLASH_FOREVERFARMRADAR5 = "/farmradar3d"
+			SlashCmdList["FOREVERFARMRADAR"] = HandleSlashCommand
 		end
 	elseif event == "PLAYER_LOGIN" then
 		Sources.InitZoneMaps()
@@ -157,6 +172,10 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
 		Options.NotifyTracking()
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		Hud.OnRegenEnabled()
+	elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
+		if Core.hudShown then
+			Hud.ApplyLayout()
+		end
 	elseif event == "MINIMAP_UPDATE_TRACKING" then
 		Sources.RefreshTracking()
 		Overlay.ForceRefresh()

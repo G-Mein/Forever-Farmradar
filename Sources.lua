@@ -599,7 +599,7 @@ local function EnsureScanTooltip()
 	if type(CreateFrame) ~= "function" then
 		return nil
 	end
-	local ok, tt = pcall(CreateFrame, "GameTooltip", "FarmRadar3DScanTooltip", nil, "GameTooltipTemplate")
+	local ok, tt = pcall(CreateFrame, "GameTooltip", "ForeverFarmradarScanTooltip", nil, "GameTooltipTemplate")
 	if ok and tt then
 		scanTooltip = tt
 	end
@@ -625,7 +625,7 @@ local function CheckTooltipSkinnable(unit)
 	local lowerTarget = string.lower(skinConst)
 	local numLines = Core.SafeNumber(tt.NumLines and tt:NumLines() or 0) or 0
 	for i = 1, math.min(numLines, 12) do
-		local lineFS = _G["FarmRadar3DScanTooltipTextLeft" .. i]
+		local lineFS = _G["ForeverFarmradarScanTooltipTextLeft" .. i]
 		if lineFS and lineFS.GetText then
 			local txt = Core.SafeNonEmptyString(lineFS:GetText())
 			if txt and string.lower(txt):find(lowerTarget, 1, true) then

@@ -3,15 +3,15 @@ local _, ns = ...
 local Core = {}
 ns.Core = Core
 
-local CHAT_PREFIX = "|cff33ff99Farm|rRadar3D: "
+local CHAT_PREFIX = "|cff33ff99Forever|r Farmradar: "
 
 Core.hudShown = false
 
-BINDING_HEADER_FARMRADAR3D = "FarmRadar3D"
-BINDING_NAME_FARMRADAR3D_TOGGLE_HUD = "Radar-HUD ein-/ausschalten"
-BINDING_NAME_FARMRADAR3D_TOGGLE_BG = "Minimap-Hintergrund umschalten"
-BINDING_NAME_FARMRADAR3D_TOGGLE_DRAG = "HUD-Position entsperren/sperren"
-BINDING_NAME_FARMRADAR3D_OPEN_OPTIONS = "FarmRadar3D-Einstellungen öffnen"
+BINDING_HEADER_FOREVERFARMRADAR = "Forever Farmradar"
+BINDING_NAME_FOREVERFARMRADAR_TOGGLE_HUD = "Radar-HUD ein-/ausschalten"
+BINDING_NAME_FOREVERFARMRADAR_TOGGLE_BG = "Minimap-Hintergrund umschalten"
+BINDING_NAME_FOREVERFARMRADAR_TOGGLE_DRAG = "HUD-Position & Größe entsperren/sperren"
+BINDING_NAME_FOREVERFARMRADAR_OPEN_OPTIONS = "Forever Farmradar-Einstellungen öffnen"
 
 function Core.IsFiniteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -179,22 +179,22 @@ local function SanitizeLearnedZoneTable(mapTable, maxPerZone)
 end
 
 function Core.InitDB()
-	if type(FarmRadar3DDB) ~= "table" then
-		FarmRadar3DDB = {}
+	if type(ForeverFarmradarDB) ~= "table" then
+		ForeverFarmradarDB = {}
 	end
-	if type(FarmRadar3DDB.options) ~= "table" then
-		FarmRadar3DDB.options = {}
+	if type(ForeverFarmradarDB.options) ~= "table" then
+		ForeverFarmradarDB.options = {}
 	end
-	if type(FarmRadar3DDB.learnedNodes) ~= "table" then
-		FarmRadar3DDB.learnedNodes = {}
+	if type(ForeverFarmradarDB.learnedNodes) ~= "table" then
+		ForeverFarmradarDB.learnedNodes = {}
 	end
 
-	SanitizeOptions(FarmRadar3DDB.options)
-	FarmRadar3DDB.learnedNodes.herb = SanitizeLearnedZoneTable(FarmRadar3DDB.learnedNodes.herb, 400)
-	FarmRadar3DDB.learnedNodes.ore = SanitizeLearnedZoneTable(FarmRadar3DDB.learnedNodes.ore, 400)
-	FarmRadar3DDB.learnedSkinning = SanitizeLearnedZoneTable(FarmRadar3DDB.learnedSkinning, 250)
+	SanitizeOptions(ForeverFarmradarDB.options)
+	ForeverFarmradarDB.learnedNodes.herb = SanitizeLearnedZoneTable(ForeverFarmradarDB.learnedNodes.herb, 400)
+	ForeverFarmradarDB.learnedNodes.ore = SanitizeLearnedZoneTable(ForeverFarmradarDB.learnedNodes.ore, 400)
+	ForeverFarmradarDB.learnedSkinning = SanitizeLearnedZoneTable(ForeverFarmradarDB.learnedSkinning, 250)
 
-	Core.db = FarmRadar3DDB
+	Core.db = ForeverFarmradarDB
 	if not Core.db.options.restoreOnLogin then
 		Core.db.options.hudActive = false
 	end
@@ -228,7 +228,7 @@ function Core.ResetOptions()
 	if ns.Options and ns.Options.NotifyAll then
 		ns.Options.NotifyAll()
 	end
-	Core.Print("Alle FarmRadar3D-Einstellungen wurden auf Standardwerte zurückgesetzt (gelernte Spots blieben erhalten).")
+	Core.Print("Alle Forever Farmradar-Einstellungen wurden auf Standardwerte zurückgesetzt (gelernte Spots blieben erhalten).")
 end
 
 function Core.PrintStatus()
@@ -237,9 +237,10 @@ function Core.PrintStatus()
 	local trackingCount = (ns.Sources and ns.Sources.GetActiveTrackingCount and ns.Sources.GetActiveTrackingCount()) or 0
 	Core.Print(
 		string.format(
-			"HUD=%s | Größe=%d px | DotScale=%.2fx | BG-Ausblendung=%d%% | Kürschnerei=%s | Aktive Tracking-Filter=%d",
+			"HUD=%s | Größe=%d px | Deckkraft=%d%% | DotScale=%.2fx | BG-Ausblendung=%d%% | Kürschnerei=%s | Aktive Tracking-Filter=%d",
 			Core.hudShown and "|cff33ff99AN|r" or "|cffff6666AUS|r",
 			opts.hudSize,
+			opts.hudAlpha,
 			opts.dotScale,
 			opts.bgFade,
 			skinText,

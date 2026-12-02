@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: |cff33ff99Forever|r Farmradar
+## Notes: Live-Minimap-HUD im FarmHud-Stil mit transparentem Hintergrund, freiem Verschieben, Live-Resize, Gesamt-Transparenz, skalierten Dots sowie Quest-, Kürschner- und Tracking-Overlays für WoW Forever.
+## Author: Forever Farmradar
+## Version: 1.1.0
+## X-Website: https://github.com/G-Mein/Forever-Farmradar
+## OptionalDeps: Questie, QuestieDB
+## IconTexture: Interface\AddOns\ForeverFarmradar\logo
+## AddonCompartmentFunc: ForeverFarmradar_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ForeverFarmradar_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ForeverFarmradar_OnAddonCompartmentLeave
+## SavedVariables: ForeverFarmradarDB
+
+Data.lua
+Core.lua
+Sources.lua
+Hud.lua
+Overlay.lua
+Options.lua
+Minimap.lua
+ForeverFarmradar.lua

@@ -6,6 +6,7 @@ ns.DEFAULTS = {
 	hudActive = false,
 	restoreOnLogin = false,
 	hudSize = 420,
+	hudAlpha = 100,
 	dotScale = 1.45,
 	bgFade = 85,
 	backdropAlpha = 28,
@@ -36,13 +37,14 @@ ns.DEFAULTS = {
 }
 
 ns.OPTION_BOUNDS = {
-	hudSize = { 220, 760 },
+	hudSize = { 160, 900 },
+	hudAlpha = { 15, 100 },
 	dotScale = { 1.0, 2.4 },
 	bgFade = { 0, 100 },
 	backdropAlpha = { 0, 85 },
 	ringCount = { 1, 3 },
-	offsetX = { -600, 600 },
-	offsetY = { -400, 400 },
+	offsetX = { -2500, 2500 },
+	offsetY = { -1500, 1500 },
 	pinScale = { 0.6, 1.8 },
 	pinAlpha = { 20, 100 },
 	skinningCorpseDuration = { 60, 300 },
@@ -80,11 +82,11 @@ ns.PIN_COLORS = {
 	service = { 0.50, 0.85, 1.00 },
 }
 
-ns.TEX_DOT = "Interface\\AddOns\\FarmRadar3D\\Textures\\dot"
-ns.TEX_DISC = "Interface\\AddOns\\FarmRadar3D\\Textures\\disc"
-ns.TEX_RING = "Interface\\AddOns\\FarmRadar3D\\Textures\\ring"
-ns.TEX_MASK = "Interface\\AddOns\\FarmRadar3D\\Textures\\circle_mask"
-ns.TEX_LOGO = "Interface\\AddOns\\FarmRadar3D\\logo"
+ns.TEX_DOT = "Interface\\AddOns\\ForeverFarmradar\\Textures\\dot"
+ns.TEX_DISC = "Interface\\AddOns\\ForeverFarmradar\\Textures\\disc"
+ns.TEX_RING = "Interface\\AddOns\\ForeverFarmradar\\Textures\\ring"
+ns.TEX_MASK = "Interface\\AddOns\\ForeverFarmradar\\Textures\\circle_mask"
+ns.TEX_LOGO = "Interface\\AddOns\\ForeverFarmradar\\logo"
 
 ns.ICON_SKINNING = "Interface\\Icons\\inv_misc_pelt_wolf_01"
 ns.ICON_HERB = "Interface\\Icons\\trade_herbalism"

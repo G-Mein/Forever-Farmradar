@@ -5,7 +5,7 @@ local Core = ns.Core
 local MinimapMod = {}
 ns.Minimap = MinimapMod
 
-local BUTTON_NAME = "FarmRadar3DMinimapButton"
+local BUTTON_NAME = "ForeverFarmradarMinimapButton"
 local RADIUS_PADDING = 5
 local CORNER_INSET = 10
 
@@ -161,14 +161,14 @@ local function ShowTooltip(owner, canDrag)
 	end
 	local skinText = (ns.Sources and ns.Sources.GetSkinningStatusText and ns.Sources.GetSkinningStatusText()) or ""
 	GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
-	GameTooltip:SetText("|cff33ff99Farm|rRadar3D", 1, 1, 1)
+	GameTooltip:SetText("|cff33ff99Forever|r Farmradar", 1, 1, 1)
 	GameTooltip:AddLine(string.format("|cffffffffRadar-HUD:|r %s", Core.hudShown and "|cff33ff99AKTIV|r" or "|cffff6666AUS|r"))
 	if skinText ~= "" then
 		GameTooltip:AddLine("|cffffffffKürschnerei:|r " .. skinText)
 	end
 	GameTooltip:AddLine("|cffaaaaaaLinksklick: Radar-HUD ein-/ausschalten|r")
 	GameTooltip:AddLine("|cffaaaaaaRechtsklick: Einstellungen öffnen|r")
-	GameTooltip:AddLine("|cffaaaaaaMittelklick: HUD verschieben entsperren|r")
+	GameTooltip:AddLine("|cffaaaaaaMittelklick: Verschieben & Größe entsperren|r")
 	if canDrag then
 		GameTooltip:AddLine("|cffaaaaaaLinksklick ziehen: Button verschieben|r")
 	end
@@ -303,15 +303,15 @@ function MinimapMod.Init()
 	MinimapMod.Refresh()
 end
 
-function FarmRadar3D_OnAddonCompartmentClick(_, mouseButton)
+function ForeverFarmradar_OnAddonCompartmentClick(_, mouseButton)
 	HandleClick(mouseButton)
 end
 
-function FarmRadar3D_OnAddonCompartmentEnter(_, menuButton)
+function ForeverFarmradar_OnAddonCompartmentEnter(_, menuButton)
 	ShowTooltip(menuButton, false)
 end
 
-function FarmRadar3D_OnAddonCompartmentLeave()
+function ForeverFarmradar_OnAddonCompartmentLeave()
 	if GameTooltip then
 		GameTooltip:Hide()
 	end
