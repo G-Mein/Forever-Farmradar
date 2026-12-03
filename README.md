@@ -16,7 +16,7 @@ Ueber die CurseForge-App installieren oder Ordner `ForeverFarmradar` nach `<WoW>
 - Bedienung: Stationaerer Minimap-Button (Linksklick HUD, Rechtsklick Settings, Mittelklick Verschieben/Resize, Drag zum Positionieren), Addon Compartment, Keybinds (Bindings.xml), Steuerleiste und native Blizzard Settings unter `Forever Farmradar`.
 - Sprachen (5 Locales): Englisch (`enUS`/`enGB`, Standard), Deutsch (`deDE`), Spanisch (`esES`/`esMX`), Franzoesisch (`frFR`) und Russisch (`ruRU`) inkl. lokalisierter Kompass-Himmelsrichtungen, Settings, Tooltips, Chat-Ausgaben und TOC-Notes.
 
-## Slash-Befehle (/ffr, /foreverfarmradar, /fr3d, /farmradar, /farmradar3d)
+## Slash-Befehle (/ffr, /foreverfarmradar)
 - `/ffr` -> HUD ein-/ausschalten
 - `/ffr config` -> Einstellungen oeffnen
 - `/ffr bg [0..100]` -> Hintergrund umschalten oder Prozent setzen

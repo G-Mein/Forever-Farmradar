@@ -1,5 +1,9 @@
 # CHANGELOG - Forever Farmradar
 
+## [1.1.3] - 2026-12-03
+### Changed
+- Alte Legacy-Slash-Befehle (`/fr3d`, `/farmradar`, `/farmradar3d`) aus Code, Lokalisierung und `README.md` entfernt; nur noch `/ffr` und `/foreverfarmradar` aktiv.
+
 ## [1.1.2] - 2026-12-03
 ### Changed
 - Release-Sync fuer den automatischen CurseForge-Webhook-Build (`v1.1.2`, Projekt-ID `1832258`).

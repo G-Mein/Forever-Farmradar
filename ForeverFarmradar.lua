@@ -145,9 +145,6 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
 
 			SLASH_FOREVERFARMRADAR1 = "/ffr"
 			SLASH_FOREVERFARMRADAR2 = "/foreverfarmradar"
-			SLASH_FOREVERFARMRADAR3 = "/farmradar"
-			SLASH_FOREVERFARMRADAR4 = "/fr3d"
-			SLASH_FOREVERFARMRADAR5 = "/farmradar3d"
 			SlashCmdList["FOREVERFARMRADAR"] = HandleSlashCommand
 		end
 	elseif event == "PLAYER_LOGIN" then
