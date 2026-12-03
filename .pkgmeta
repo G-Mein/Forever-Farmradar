@@ -1,0 +1,13 @@
+package-as: ForeverFarmradar
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - .gitignore
+  - AI_MEMORY.md
+  - anforderungen-fachlich.md
+  - anforderungen-technisch.md
+  - ForeverFarmradar.png
+  - README.md

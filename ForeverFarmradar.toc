@@ -9,6 +9,7 @@
 ## Author: Forever Farmradar
 ## Version: 1.1.0
 ## X-Website: https://github.com/G-Mein/Forever-Farmradar
+## X-Curse-Project-ID: 1832258
 ## OptionalDeps: Questie, QuestieDB
 ## IconTexture: Interface\AddOns\ForeverFarmradar\logo
 ## AddonCompartmentFunc: ForeverFarmradar_OnAddonCompartmentClick
