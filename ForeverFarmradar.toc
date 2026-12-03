@@ -7,7 +7,7 @@
 ## Notes-frFR: HUD radar de minicarte style FarmHud avec fond transparent, déplacement libre, redimensionnement en direct, opacité globale, points agrandis et filtres de quêtes, dépeçage et pistage pour WoW Forever.
 ## Notes-ruRU: Живой радар-HUD миникарты в стиле FarmHud с прозрачным фоном, свободным перемещением, изменением размера, общей прозрачностью, увеличенными точками и оверлеями заданий, снятия шкур и отслеживания для WoW Forever.
 ## Author: Forever Farmradar
-## Version: 1.1.0
+## Version: 1.1.2
 ## X-Website: https://github.com/G-Mein/Forever-Farmradar
 ## X-Curse-Project-ID: 1832258
 ## OptionalDeps: Questie, QuestieDB

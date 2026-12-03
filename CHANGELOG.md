@@ -1,5 +1,12 @@
 # CHANGELOG - Forever Farmradar
 
+## [1.1.2] - 2026-12-03
+### Changed
+- Release-Sync fuer den automatischen CurseForge-Webhook-Build (`v1.1.2`, Projekt-ID `1832258`).
+- `README.md` um CurseForge-Projektlink und aktuellen Release-Stand ergaenzt.
+### Added
+- CurseForge-Packager-Konfiguration (`.pkgmeta` mit `package-as: ForeverFarmradar` + `manual-changelog` sowie `X-Curse-Project-ID: 1832258` in `ForeverFarmradar.toc`).
+
 ## [1.1.0] - 2026-12-02
 ### Changed
 - Vollstaendige Umbenennung auf `Forever Farmradar` (`ForeverFarmradar/`, `ForeverFarmradar.toc`, `ForeverFarmradar.lua`, `ForeverFarmradar.png`, `ForeverFarmradarDB`, Bindings, Frames, Asset-Pfade, Settings, Chat-Prefix, Tooltips) inkl. `X-Website` auf https://github.com/G-Mein/Forever-Farmradar; alte Slash-Aliase (`/fr3d`, `/farmradar`, `/farmradar3d`) bleiben zusaetzlich erhalten.

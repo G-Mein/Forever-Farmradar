@@ -3,9 +3,10 @@
 Live-Minimap-HUD im FarmHud-Stil fuer WoW Forever mit stufenloser Terrain-Ausblendung, Gesamt-Transparenz, Dot-Vergroesserung, aufloesungsunabhaengigem Verschieben, Live-Resize und eigenem Radar-Overlay.
 
 Repository: https://github.com/G-Mein/Forever-Farmradar
+CurseForge: https://www.curseforge.com/wow/addons/forever-farmradar (Project ID: 1832258)
 
 ## Installation
-Ordner `ForeverFarmradar` nach `<WoW>\_forever_\Interface\AddOns\ForeverFarmradar` kopieren.
+Ueber die CurseForge-App installieren oder Ordner `ForeverFarmradar` nach `<WoW>\_forever_\Interface\AddOns\ForeverFarmradar` kopieren.
 
 ## Hauptfunktionen
 - Live-Minimap-HUD: Verschiebt Blizzard-Minimap nahtlos als Radar um den Charakter oder frei bis an alle Bildschirmraender (inkl. Ultrawide/4K) und stellt beim Ausschalten die originale Minimap exakt wieder her.
