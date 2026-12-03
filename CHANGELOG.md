@@ -1,5 +1,9 @@
 # CHANGELOG - Forever Farmradar
 
+## [1.1.4] - 2026-12-03
+### Changed
+- Translated `README.md` and `CHANGELOG.md` to English as the primary documentation language.
+
 ## [1.1.3] - 2026-12-03
 ### Changed
 - Removed legacy slash commands (`/fr3d`, `/farmradar`, `/farmradar3d`) from code, localization, and `README.md`; only `/ffr` and `/foreverfarmradar` remain active.
