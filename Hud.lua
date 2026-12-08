@@ -48,6 +48,23 @@ local function ReadBoolMethod(obj, methodName, defaultVal)
 	return defaultVal
 end
 
+local function IsPreservedMinimapButton(child)
+	if type(child) ~= "table" then
+		return false
+	end
+	local name = child.GetName and child:GetName() or ""
+	if type(name) ~= "string" or name == "" then
+		return false
+	end
+	if name == "ForeverFarmradarMinimapButton" then
+		return true
+	end
+	if name:find("ButtonSink", 1, true) or name:find("ButtonBag", 1, true) then
+		return true
+	end
+	return false
+end
+
 local function CollectChromeTargets()
 	local targets = {}
 	local added = {}
@@ -91,7 +108,7 @@ local function CollectChromeTargets()
 		end)
 		if ok and type(children) == "table" then
 			for _, child in ipairs(children) do
-				if type(child) == "table" and child ~= hostFrame then
+				if type(child) == "table" and child ~= hostFrame and not IsPreservedMinimapButton(child) then
 					local objType = child.GetObjectType and child:GetObjectType() or ""
 					local name = child.GetName and child:GetName() or ""
 					local isChromeName = type(name) == "string" and (
@@ -112,6 +129,108 @@ local function CollectChromeTargets()
 	end
 
 	return targets
+end
+
+local function CollectPinnedButtons()
+	local pinned = {}
+	if not (Minimap and Minimap.GetChildren) then
+		return pinned
+	end
+	local ok, children = pcall(function()
+		return { Minimap:GetChildren() }
+	end)
+	if not (ok and type(children) == "table") then
+		return pinned
+	end
+	for _, child in ipairs(children) do
+		local cName = child.GetName and child:GetName() or ""
+		local isOwnBtn = (cName == "ForeverFarmradarMinimapButton")
+		if IsPreservedMinimapButton(child) and (isOwnBtn or (child.IsShown and child:IsShown())) and not IsWidgetProtectedInCombat(child) then
+			local cx, cy
+			if child.GetCenter then
+				cx, cy = child:GetCenter()
+			end
+			local effScale = child.GetEffectiveScale and child:GetEffectiveScale() or nil
+			local origPoints = {}
+			local numPts = child.GetNumPoints and child:GetNumPoints() or 0
+			for i = 1, numPts do
+				local pt, relTo, relPt, xOfs, yOfs = child:GetPoint(i)
+				if pt then
+					origPoints[#origPoints + 1] = { pt, relTo, relPt, xOfs or 0, yOfs or 0 }
+				end
+			end
+			pinned[#pinned + 1] = {
+				widget = child,
+				origParent = child.GetParent and child:GetParent() or Minimap,
+				origPoints = origPoints,
+				origScale = child.GetScale and child:GetScale() or 1,
+				origStrata = child.GetFrameStrata and child:GetFrameStrata() or nil,
+				origLevel = child.GetFrameLevel and child:GetFrameLevel() or nil,
+				cx = cx,
+				cy = cy,
+				effScale = effScale,
+			}
+		end
+	end
+	return pinned
+end
+
+local function PinPreservedButtons(pinnedList)
+	if type(pinnedList) ~= "table" or #pinnedList == 0 or not UIParent then
+		return
+	end
+	local uiScale = (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1
+	if not (Core.IsFiniteNumber(uiScale) and uiScale > 0) then
+		uiScale = 1
+	end
+	for _, item in ipairs(pinnedList) do
+		local w = item.widget
+		if w and not IsWidgetProtectedInCombat(w) then
+			local targetScale = (Core.IsFiniteNumber(item.effScale) and item.effScale > 0) and (item.effScale / uiScale) or (item.origScale or 1)
+			pcall(w.SetParent, w, UIParent)
+			if w.SetScale then
+				pcall(w.SetScale, w, targetScale)
+			end
+			if Core.IsFiniteNumber(item.cx) and Core.IsFiniteNumber(item.cy) and w.ClearAllPoints and w.SetPoint then
+				pcall(w.ClearAllPoints, w)
+				pcall(w.SetPoint, w, "CENTER", UIParent, "BOTTOMLEFT", item.cx, item.cy)
+			end
+			if item.origStrata and w.SetFrameStrata then
+				pcall(w.SetFrameStrata, w, item.origStrata)
+			end
+			if item.origLevel and w.SetFrameLevel then
+				pcall(w.SetFrameLevel, w, item.origLevel)
+			end
+			item.pinned = true
+		end
+	end
+end
+
+local function RestorePinnedButtons(pinnedList)
+	if type(pinnedList) ~= "table" then
+		return
+	end
+	for _, item in ipairs(pinnedList) do
+		local w = item.widget
+		if item.pinned and w and not IsWidgetProtectedInCombat(w) and w.GetParent and w:GetParent() == UIParent then
+			pcall(w.SetParent, w, item.origParent or Minimap)
+			if w.SetScale and item.origScale then
+				pcall(w.SetScale, w, item.origScale)
+			end
+			if w.ClearAllPoints and w.SetPoint and type(item.origPoints) == "table" and #item.origPoints > 0 then
+				pcall(w.ClearAllPoints, w)
+				for _, p in ipairs(item.origPoints) do
+					pcall(w.SetPoint, w, p[1], p[2], p[3], p[4], p[5])
+				end
+			end
+			if item.origStrata and w.SetFrameStrata then
+				pcall(w.SetFrameStrata, w, item.origStrata)
+			end
+			if item.origLevel and w.SetFrameLevel then
+				pcall(w.SetFrameLevel, w, item.origLevel)
+			end
+		end
+	end
 end
 
 local function CaptureSnapshot()
@@ -138,6 +257,8 @@ local function CaptureSnapshot()
 		end
 	end
 
+	local pinnedList = CollectPinnedButtons()
+
 	local rotateVal = pendingRotateRestore
 	pendingRotateRestore = nil
 	if rotateVal == nil and type(GetCVar) == "function" then
@@ -159,6 +280,7 @@ local function CaptureSnapshot()
 		wasSquare = (type(GetMinimapShape) == "function" and GetMinimapShape() == "SQUARE") or false,
 		rotateMinimap = rotateVal,
 		hiddenList = hiddenList,
+		pinnedList = pinnedList,
 	}
 end
 
@@ -215,6 +337,8 @@ local function RestoreFromSnapshot()
 			pcall(w.SetShown, w, item.wasShown)
 		end
 	end
+
+	RestorePinnedButtons(snap.pinnedList)
 
 	if snap.rotateMinimap ~= nil and type(SetCVar) == "function" then
 		if InCombatLockdown and InCombatLockdown() then
@@ -706,6 +830,7 @@ function Hud.SetShown(show, silent)
 		local host = EnsureHostFrame()
 		CaptureSnapshot()
 		if snapshot then
+			PinPreservedButtons(snapshot.pinnedList)
 			for _, item in ipairs(snapshot.hiddenList) do
 				local w = item.widget
 				if w and w.Hide and not IsWidgetProtectedInCombat(w) then

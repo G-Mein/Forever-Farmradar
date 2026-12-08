@@ -1,5 +1,10 @@
 # CHANGELOG - Forever Farmradar
 
+## [1.1.5] - 2026-12-08
+### Fixed
+- Fixed EnhanceQoL Button Bag compatibility: parented `ForeverFarmradarMinimapButton` to `Minimap`, removed fixed frame strata/level locks, and guarded position/drag updates when managed by a button bag.
+- Preserved the EnhanceQoL Button Bag launcher (and own minimap button when not bagged) in place while the Farmradar HUD is active instead of hiding it with minimap chrome.
+
 ## [1.1.4] - 2026-12-03
 ### Changed
 - Translated `README.md` and `CHANGELOG.md` to English as the primary documentation language.

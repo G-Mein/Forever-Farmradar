@@ -142,6 +142,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
 		if arg1 == ADDON_NAME then
 			self:UnregisterEvent("ADDON_LOADED")
 			Core.InitDB()
+			MinimapMod.Init()
 
 			SLASH_FOREVERFARMRADAR1 = "/ffr"
 			SLASH_FOREVERFARMRADAR2 = "/foreverfarmradar"
@@ -153,6 +154,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
 		Sources.RefreshTracking()
 		Options.Init()
 		MinimapMod.Init()
+		MinimapMod.UpdatePosition()
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		Sources.RefreshProfessions()
 		Sources.RefreshTracking()
@@ -162,7 +164,17 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
 			loginRestoreApplied = true
 			local opts = Core.GetOptions()
 			if opts.restoreOnLogin and opts.hudActive then
-				Hud.SetShown(true, true)
+				local hasEqol = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("EnhanceQoL")
+				if hasEqol and C_Timer and C_Timer.After then
+					C_Timer.After(2.5, function()
+						local curOpts = Core.GetOptions()
+						if curOpts.restoreOnLogin and curOpts.hudActive and not Core.hudShown then
+							Hud.SetShown(true, true)
+						end
+					end)
+				else
+					Hud.SetShown(true, true)
+				end
 			end
 		end
 		Hud.CheckInstanceState()

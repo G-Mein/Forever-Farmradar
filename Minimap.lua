@@ -29,12 +29,14 @@ local MINIMAP_SHAPES = {
 
 local button = nil
 local cachedHome = {
-	relX = 0,
-	relY = -10,
 	halfW = 75,
 	halfH = 75,
 	shape = "ROUND",
 }
+
+local function IsOwnedByMinimap(target)
+	return target ~= nil and Minimap ~= nil and target.GetParent and target:GetParent() == Minimap
+end
 
 local function GetSavedAngle()
 	local opts = Core.GetOptions()
@@ -53,18 +55,11 @@ function MinimapMod.CaptureHomeBounds()
 	if Core.hudShown or not Minimap then
 		return
 	end
-	local parent = MinimapCluster or UIParent
 	local rawW = Minimap.GetWidth and Minimap:GetWidth() or 140
 	local rawH = Minimap.GetHeight and Minimap:GetHeight() or 140
 	if Core.IsFiniteNumber(rawW) and rawW > 40 and rawW <= 360 and Core.IsFiniteNumber(rawH) and rawH > 40 and rawH <= 360 then
 		cachedHome.halfW = rawW / 2 + RADIUS_PADDING
 		cachedHome.halfH = rawH / 2 + RADIUS_PADDING
-	end
-	local mx, my = Minimap:GetCenter()
-	local px, py = parent:GetCenter()
-	if Core.IsFiniteNumber(mx) and Core.IsFiniteNumber(my) and Core.IsFiniteNumber(px) and Core.IsFiniteNumber(py) then
-		cachedHome.relX = mx - px
-		cachedHome.relY = my - py
 	end
 	if type(GetMinimapShape) == "function" then
 		cachedHome.shape = GetMinimapShape() or "ROUND"
@@ -72,7 +67,7 @@ function MinimapMod.CaptureHomeBounds()
 end
 
 local function PlaceAtAngle(target, angle)
-	if not target then
+	if not IsOwnedByMinimap(target) or Core.hudShown then
 		return
 	end
 	MinimapMod.CaptureHomeBounds()
@@ -103,15 +98,26 @@ local function PlaceAtAngle(target, angle)
 		y = math.max(-halfH, math.min(y * diagH, halfH))
 	end
 
-	local anchorParent = MinimapCluster or UIParent
 	target:ClearAllPoints()
-	target:SetPoint("CENTER", anchorParent, "CENTER", cachedHome.relX + x, cachedHome.relY + y)
+	target:SetPoint("CENTER", Minimap, "CENTER", x, y)
+end
+
+local function StopDrag(self)
+	local wasDragging = self.dragging and true or false
+	self:SetScript("OnUpdate", nil)
+	self:UnlockHighlight()
+	self.dragging = false
+	self.dragAngle = nil
+	return wasDragging
 end
 
 local function FollowCursor(self)
-	local anchorParent = MinimapCluster or UIParent
-	local centerX, centerY = anchorParent:GetCenter()
-	local scale = anchorParent:GetEffectiveScale()
+	if not IsOwnedByMinimap(self) or Core.hudShown then
+		StopDrag(self)
+		return
+	end
+	local centerX, centerY = Minimap:GetCenter()
+	local scale = Minimap:GetEffectiveScale()
 	local cursorX, cursorY = GetCursorPosition()
 	if not (
 		Core.IsFiniteNumber(centerX)
@@ -124,9 +130,7 @@ local function FollowCursor(self)
 		return
 	end
 
-	local targetX = centerX + cachedHome.relX
-	local targetY = centerY + cachedHome.relY
-	local angle = math.deg(math.atan2(cursorY / scale - targetY, cursorX / scale - targetX)) % 360
+	local angle = math.deg(math.atan2(cursorY / scale - centerY, cursorX / scale - centerX)) % 360
 	if Core.IsFiniteNumber(angle) then
 		self.dragAngle = angle
 		PlaceAtAngle(self, angle)
@@ -145,15 +149,6 @@ local function Release(self)
 		self.isDown = false
 		self.Icon:AdjustPointsOffset(-1, 1)
 	end
-end
-
-local function StopDrag(self)
-	local wasDragging = self.dragging and true or false
-	self:SetScript("OnUpdate", nil)
-	self:UnlockHighlight()
-	self.dragging = false
-	self.dragAngle = nil
-	return wasDragging
 end
 
 local function ShowTooltip(owner, canDrag)
@@ -194,14 +189,16 @@ local function HandleClick(mouseButton)
 end
 
 function MinimapMod.UpdatePosition()
-	if button and not button.dragging then
+	if button and not button.dragging and not Core.hudShown and IsOwnedByMinimap(button) then
 		PlaceAtAngle(button, GetSavedAngle())
 	end
 end
 
 function MinimapMod.Refresh()
 	if button then
-		MinimapMod.UpdatePosition()
+		if not Core.hudShown and IsOwnedByMinimap(button) then
+			MinimapMod.UpdatePosition()
+		end
 		if button.ActiveGlow then
 			button.ActiveGlow:SetShown(Core.hudShown == true)
 		end
@@ -210,17 +207,14 @@ function MinimapMod.Refresh()
 end
 
 function MinimapMod.Init()
-	if button then
+	if button or not Minimap then
 		return
 	end
-	local parentFrame = MinimapCluster or UIParent
 
-	local btn = CreateFrame("Button", BUTTON_NAME, parentFrame)
+	local btn = CreateFrame("Button", BUTTON_NAME, Minimap)
 	btn:SetSize(31, 31)
 	btn:SetFrameStrata("MEDIUM")
-	btn:SetFixedFrameStrata(true)
-	btn:SetFrameLevel(10)
-	btn:SetFixedFrameLevel(true)
+	btn:SetFrameLevel(8)
 	btn:SetHighlightTexture(136477) -- Interface\Minimap\UI-Minimap-ZoomButton-Highlight
 	btn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
 	btn:RegisterForDrag("LeftButton")
@@ -265,7 +259,7 @@ function MinimapMod.Init()
 	end)
 	btn:SetScript("OnEnter", function(self)
 		if not self.dragging then
-			ShowTooltip(self, true)
+			ShowTooltip(self, IsOwnedByMinimap(self))
 		end
 	end)
 	btn:SetScript("OnLeave", function()
@@ -274,6 +268,9 @@ function MinimapMod.Init()
 		end
 	end)
 	btn:SetScript("OnDragStart", function(self)
+		if not IsOwnedByMinimap(self) or Core.hudShown then
+			return
+		end
 		MinimapMod.CaptureHomeBounds()
 		self.dragging = true
 		self.dragAngle = GetSavedAngle()
@@ -284,6 +281,9 @@ function MinimapMod.Init()
 		self:SetScript("OnUpdate", FollowCursor)
 	end)
 	btn:SetScript("OnDragStop", function(self)
+		if not self.dragging then
+			return
+		end
 		local finalAngle = self.dragAngle
 		StopDrag(self)
 		if Core.IsFiniteNumber(finalAngle) then
